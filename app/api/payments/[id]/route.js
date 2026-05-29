@@ -2,6 +2,8 @@
 import dbConnect from '@/lib/db';
 import Payment from '@/models/Payment';
 import Member from '@/models/Member';
+import Plan from '@/models/Plan';
+import PTplan from '@/models/PTplan';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -38,13 +40,25 @@ export async function GET(request, { params }) {
     await dbConnect();
     const { id } = await params;
     try {
-        const payment = await Payment.findById(id)
-            .populate('memberId')
-            .populate('planId');
+        const payment = await Payment.findById(id).populate('memberId');
 
         if (!payment) {
             return NextResponse.json({ success: false, error: 'Payment not found' }, { status: 404 });
         }
+
+        if (payment.planId) {
+            let modelName;
+            if (payment.planType === 'membership' || payment.planType === 'Plan') {
+                modelName = 'Plan';
+            } else if (payment.planType === 'pt_plan' || payment.planType === 'PTplan') {
+                modelName = 'PTplan';
+            }
+
+            if (modelName) {
+                await payment.populate({ path: 'planId', model: modelName });
+            }
+        }
+
         return NextResponse.json({ success: true, data: payment });
     } catch (error) {
         return NextResponse.json({ success: false, error: error.message }, { status: 400 });
@@ -84,7 +98,6 @@ export async function PUT(request, { params }) {
             const member = await Member.findById(payment.memberId);
             if (member) {
                 if (body.planType === 'membership' && body.planId) {
-                    const Plan = (await import('@/models/Plan')).default;
                     const plan = await Plan.findById(body.planId);
                     if (plan) {
                         member.planId = plan._id;
@@ -97,7 +110,6 @@ export async function PUT(request, { params }) {
                         }
                     }
                 } else if ((body.planType === 'pt_plan' || body.planType === 'PTplan') && body.planId) {
-                    const PTplan = (await import('@/models/PTplan')).default;
                     const ptPlan = await PTplan.findById(body.planId);
                     if (ptPlan) {
                         member.ptPlanId = ptPlan._id;

@@ -1,5 +1,6 @@
 import dbConnect from '@/lib/db';
 import PTplan from '@/models/PTplan';
+import Trainer from '@/models/Trainer';
 import { NextResponse } from 'next/server';
 
 
