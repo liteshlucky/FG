@@ -1,6 +1,8 @@
 import dbConnect from '@/lib/db';
 import Attendance from '@/models/Attendance';
 import TrainerAttendance from '@/models/TrainerAttendance';
+import Member from '@/models/Member';
+import Trainer from '@/models/Trainer';
 import { NextResponse } from 'next/server';
 
 // PUT: Check out user
