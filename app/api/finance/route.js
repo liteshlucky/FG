@@ -5,11 +5,16 @@ import Transaction from '@/models/Transaction';
 import Member from '@/models/Member';
 import Trainer from '@/models/Trainer';
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/authHelper';
 
 
 export const dynamic = 'force-dynamic';
 export async function GET(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     const { searchParams } = new URL(request.url);
     const startDate = searchParams.get('startDate');
     const endDate = searchParams.get('endDate');
@@ -121,6 +126,10 @@ export async function GET(request) {
 
 export async function POST(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const body = await request.json();
         const transaction = await Transaction.create(body);
@@ -132,6 +141,10 @@ export async function POST(request) {
 
 export async function DELETE(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');

@@ -8,9 +8,14 @@ import Settings from '@/models/Settings';
 import Notification from '@/models/Notification';
 import { sendEmailAlert } from '@/lib/email';
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/authHelper';
 
 export async function GET(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const { searchParams } = new URL(request.url);
         const page = parseInt(searchParams.get('page') || '1');
@@ -176,6 +181,10 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const body = await request.json();
 

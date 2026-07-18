@@ -5,12 +5,16 @@ import Transaction from '@/models/Transaction';
 import Member from '@/models/Member';
 import Trainer from '@/models/Trainer';
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/authHelper';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
     await dbConnect();
-    
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const { searchParams } = new URL(request.url);
         const startDateParam = searchParams.get('startDate');

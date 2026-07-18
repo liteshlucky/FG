@@ -6,11 +6,16 @@ import PTplan from '@/models/PTplan';
 import Discount from '@/models/Discount';
 import Trainer from '@/models/Trainer';
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/authHelper';
 
 
 export const dynamic = 'force-dynamic';
 export async function GET(request, { params }) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     const { id } = await params;
     try {
         const isObjectId = /^[0-9a-fA-F]{24}$/.test(id);
@@ -43,6 +48,10 @@ export async function GET(request, { params }) {
 
 export async function PUT(request, { params }) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     const { id } = await params;
     try {
         const body = await request.json();
@@ -103,6 +112,10 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     const { id } = await params;
     try {
         const isObjectId = /^[0-9a-fA-F]{24}$/.test(id);
