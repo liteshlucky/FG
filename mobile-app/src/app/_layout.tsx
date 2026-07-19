@@ -4,13 +4,13 @@ import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import {
   useFonts,
-  Montserrat_400Regular,
-  Montserrat_500Medium,
-  Montserrat_600SemiBold,
-  Montserrat_700Bold,
-  Montserrat_800ExtraBold,
-  Montserrat_900Black,
-} from '@expo-google-fonts/montserrat';
+  WorkSans_400Regular,
+  WorkSans_500Medium,
+  WorkSans_600SemiBold,
+  WorkSans_700Bold,
+  WorkSans_800ExtraBold,
+  WorkSans_900Black,
+} from '@expo-google-fonts/work-sans';
 import '../global.css';
 
 function RootLayoutNav() {
@@ -19,12 +19,12 @@ function RootLayoutNav() {
   const router = useRouter();
 
   const [fontsLoaded] = useFonts({
-    Montserrat_400Regular,
-    Montserrat_500Medium,
-    Montserrat_600SemiBold,
-    Montserrat_700Bold,
-    Montserrat_800ExtraBold,
-    Montserrat_900Black,
+    WorkSans_400Regular,
+    WorkSans_500Medium,
+    WorkSans_600SemiBold,
+    WorkSans_700Bold,
+    WorkSans_800ExtraBold,
+    WorkSans_900Black,
   });
 
   useEffect(() => {
@@ -53,33 +53,33 @@ function RootLayoutNav() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen 
-        name="member-detail" 
-        options={{ 
-          headerShown: true, 
+      <Stack.Screen
+        name="member-detail"
+        options={{
+          headerShown: true,
           title: 'Member Profile',
           headerStyle: { backgroundColor: '#0f172a' },
           headerTintColor: '#f8fafc',
-        }} 
+        }}
       />
-      <Stack.Screen 
-        name="member-form" 
-        options={{ 
-          headerShown: true, 
+      <Stack.Screen
+        name="member-form"
+        options={{
+          headerShown: true,
           title: 'Manage Member',
           headerStyle: { backgroundColor: '#0f172a' },
           headerTintColor: '#f8fafc',
-        }} 
+        }}
       />
-      <Stack.Screen 
-        name="transactions" 
-        options={{ 
-          headerShown: true, 
+      <Stack.Screen
+        name="transactions"
+        options={{
+          headerShown: true,
           title: 'Transactions Log',
           headerStyle: { backgroundColor: '#020617' },
           headerTintColor: '#f8fafc',
           headerTitleStyle: { fontWeight: 'bold' },
-        }} 
+        }}
       />
     </Stack>
   );

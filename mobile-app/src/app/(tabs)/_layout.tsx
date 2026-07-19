@@ -1,8 +1,157 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Tabs, useRouter } from 'expo-router';
-import { LayoutDashboard, Users, CreditCard, Settings, Bell, X, CheckCheck, AlertCircle, Clock, TrendingUp } from 'lucide-react-native';
+import { LayoutDashboard, Users, CreditCard, Settings, Bell, X, CheckCheck, AlertCircle, Clock, TrendingUp, Plus } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext';
-import { Alert, TouchableOpacity, View, Image, Text, Modal, ScrollView } from 'react-native';
+import { Alert, TouchableOpacity, View, Image, Text, Modal, ScrollView, Animated, Dimensions, LayoutChangeEvent } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+
+const { width: screenWidth } = Dimensions.get('window');
+
+function TabIcon({ isFocused, icon: IconComponent }: any) {
+  const translateYAnim = useRef(new Animated.Value(isFocused ? -24 : 0)).current;
+
+  useEffect(() => {
+    if (isFocused) {
+      Animated.spring(translateYAnim, {
+        toValue: -24,
+        friction: 6,
+        tension: 100,
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.spring(translateYAnim, {
+        toValue: 0,
+        friction: 6,
+        tension: 100,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [isFocused]);
+
+  return (
+    <Animated.View style={{ transform: [{ translateY: translateYAnim }] }}>
+      <IconComponent size={24} color={isFocused ? "#ffffff" : "#64748b"} />
+    </Animated.View>
+  );
+}
+
+function CustomTabBar({ state, descriptors, navigation }: any) {
+  const [dockWidth, setDockWidth] = useState(screenWidth - 32);
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  const onLayout = (event: LayoutChangeEvent) => {
+    setDockWidth(event.nativeEvent.layout.width);
+  };
+
+  const visibleRoutes = state.routes.filter((r: any) => r.name !== 'settings');
+  const tabWidth = dockWidth / visibleRoutes.length;
+
+  const sliderWidth = 100;
+
+  const activeVisibleIndex = visibleRoutes.findIndex((r: any) => r.key === state.routes[state.index].key);
+  const activeIdx = activeVisibleIndex !== -1 ? activeVisibleIndex : 0;
+
+  const targetX = activeIdx * tabWidth + (tabWidth / 2) - (sliderWidth / 2);
+
+  useEffect(() => {
+    Animated.spring(slideAnim, {
+      toValue: targetX,
+      friction: 6,
+      tension: 90,
+      useNativeDriver: true,
+    }).start();
+  }, [targetX]);
+
+  // U-shaped cutout path
+  const pathData = `
+    M 0 0
+    C 20 0, 28 38, 50 38
+    C 72 38, 80 0, 100 0
+    Z
+  `;
+
+  return (
+    <View className="absolute bottom-6 left-4 right-4 z-50 bg-transparent">
+      <View
+        onLayout={onLayout}
+        className="w-full bg-[#151c2c] rounded-3xl h-16 flex-row items-center px-0 shadow-2xl relative"
+        style={{ overflow: 'visible' }}
+      >
+        {/* The Sliding Cutout Mask & Active Button Background */}
+        <Animated.View
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: sliderWidth,
+            height: 64,
+            transform: [{ translateX: slideAnim }],
+            zIndex: 10,
+          }}
+        >
+          {/* Fake Cutout Mask (Matches Screen Background #090d16) */}
+          <Svg width={sliderWidth} height={40} viewBox={`0 0 ${sliderWidth} 40`}>
+            <Path d={pathData} fill="#090d16" />
+          </Svg>
+
+          {/* Active Orange Button Background */}
+          <View
+            style={{
+              position: 'absolute',
+              top: -18,
+              left: 24, // (100 - 52) / 2 = 24
+              width: 52,
+              height: 52,
+              borderRadius: 26,
+              backgroundColor: '#ff6000',
+              shadowColor: '#ff5a00',
+              shadowOffset: { width: 0, height: 6 },
+              shadowOpacity: 0.5,
+              shadowRadius: 8,
+              elevation: 8,
+            }}
+          />
+        </Animated.View>
+
+        {/* The Tab Icons Row */}
+        <View style={{ flex: 1, flexDirection: 'row', height: '100%', zIndex: 20 }}>
+          {visibleRoutes.map((route: any, index: number) => {
+            const { options } = descriptors[route.key];
+            const isFocused = state.routes[state.index].key === route.key;
+
+            const onPress = () => {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+
+              if (!isFocused && !event.defaultPrevented) {
+                navigation.navigate(route.name);
+              }
+            };
+
+            let IconComponent = LayoutDashboard;
+            if (route.name === 'index') IconComponent = LayoutDashboard;
+            if (route.name === 'members') IconComponent = Users;
+            if (route.name === 'finance') IconComponent = CreditCard;
+
+            return (
+              <TouchableOpacity
+                key={route.key}
+                onPress={onPress}
+                style={{ flex: 1, outlineStyle: 'none' } as any}
+                className="items-center justify-center h-full"
+              >
+                <TabIcon isFocused={isFocused} icon={IconComponent} />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const { logout } = useAuth();
@@ -49,89 +198,79 @@ export default function TabsLayout() {
   return (
     <>
       <Tabs
+        tabBar={(props) => <CustomTabBar {...props} />}
         screenOptions={{
-          headerStyle: {
-            backgroundColor: '#0f172a', // slate-900
-            borderBottomWidth: 1,
-            borderBottomColor: '#1e293b', // slate-800
-          },
-          headerTitleStyle: {
-            color: '#f8fafc', // slate-50
-            fontWeight: 'bold',
-          },
-          headerLeft: () => (
-            <View className="pl-2 flex-row items-center space-x-2">
-              <Image
-                source={require('../../../assets/images/logo.png')}
-                style={{ width: 48, height: 48 }}
-                resizeMode="contain"
-              />
-            </View>
-          ),
-          headerRight: () => (
-            <TouchableOpacity
-              onPress={() => setNotifModalVisible(true)}
-              style={{ outlineStyle: 'none' } as any}
-              className="pr-4 justify-center items-center"
-            >
-              <View className="bg-slate-800 border border-slate-700 p-2 rounded-xl relative">
-                <Bell size={18} color="#f8fafc" />
-                {unreadCount > 0 ? (
-                  <View className="absolute -top-1 -right-1 h-4 w-4 bg-rose-500 rounded-full items-center justify-center border border-slate-900 shadow-sm">
-                    <Text className="text-[9px] font-bold text-white">{unreadCount}</Text>
+          header: ({ route, options, navigation }) => {
+            const title = options.title !== undefined ? options.title : route.name;
+            
+            return (
+              <View className="pt-12 pb-2 px-4 bg-slate-950">
+                <View className="w-full bg-[#151c2c] rounded-[24px] h-16 flex-row justify-between items-center px-4 shadow-xl border border-white/5">
+                  
+                  {/* Left: Logo & Title */}
+                  <View className="flex-row items-center space-x-3">
+                    <Image
+                      source={require('../../../assets/images/logo.png')}
+                      style={{ width: 36, height: 36 }}
+                      resizeMode="contain"
+                    />
+                    <Text className="text-white font-black text-xl tracking-tight">{title}</Text>
                   </View>
-                ) : null}
+
+                  {/* Right: Actions */}
+                  <View className="flex-row items-center space-x-2">
+                    <TouchableOpacity
+                      onPress={() => router.push('/(tabs)/settings')}
+                      style={{ outlineStyle: 'none' } as any}
+                      className="h-10 w-10 bg-white/5 rounded-full items-center justify-center border border-white/10 active:bg-white/10"
+                    >
+                      <Settings size={18} color="#cbd5e1" />
+                    </TouchableOpacity>
+                    
+                    <TouchableOpacity
+                      onPress={() => setNotifModalVisible(true)}
+                      style={{ outlineStyle: 'none' } as any}
+                      className="h-10 w-10 bg-white/5 rounded-full items-center justify-center border border-white/10 active:bg-white/10 relative"
+                    >
+                      <Bell size={18} color="#cbd5e1" />
+                      {unreadCount > 0 ? (
+                        <View className="absolute top-0 right-0 h-3.5 w-3.5 bg-[#ff6000] rounded-full items-center justify-center border-[1.5px] border-[#151c2c]">
+                          <Text className="text-[8px] font-black text-white">{unreadCount}</Text>
+                        </View>
+                      ) : null}
+                    </TouchableOpacity>
+                  </View>
+                </View>
               </View>
-            </TouchableOpacity>
-          ),
-          tabBarStyle: {
-            backgroundColor: '#0f172a',
-            borderTopWidth: 1,
-            borderTopColor: '#1e293b',
-            height: 68,
-            paddingBottom: 10,
-            paddingTop: 8,
+            );
           },
-          tabBarLabelStyle: {
-            fontSize: 11,
-            fontWeight: '600',
-          },
-          tabBarActiveTintColor: '#3b82f6', // blue-500
-          tabBarInactiveTintColor: '#64748b', // slate-500
         }}
       >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Dashboard',
-          tabBarLabel: 'Home',
-          tabBarIcon: ({ color, size }) => <LayoutDashboard color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="members"
-        options={{
-          title: 'Members',
-          tabBarLabel: 'Members',
-          tabBarIcon: ({ color, size }) => <Users color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="finance"
-        options={{
-          title: 'Finance Hub',
-          tabBarLabel: 'Finance',
-          tabBarIcon: ({ color, size }) => <CreditCard color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: 'Settings',
-          tabBarLabel: 'Settings',
-          tabBarIcon: ({ color, size }) => <Settings color={color} size={size} />,
-        }}
-      />
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: 'Dashboard',
+          }}
+        />
+        <Tabs.Screen
+          name="members"
+          options={{
+            title: 'Members',
+          }}
+        />
+        <Tabs.Screen
+          name="finance"
+          options={{
+            title: 'Finance Hub',
+          }}
+        />
+        <Tabs.Screen
+          name="settings"
+          options={{
+            title: 'Settings',
+            href: null,
+          }}
+        />
       </Tabs>
 
       {/* Notifications Bottom Sheet Modal */}
