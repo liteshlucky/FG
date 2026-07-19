@@ -194,7 +194,7 @@ export default function FinanceScreen() {
     <View style={{ flex: 1, backgroundColor: 'transparent' }}>
       <ScreenBackground />
       <ScrollView
-        className="flex-1 bg-transparent px-2"
+        className="flex-1 bg-transparent px-4"
         contentContainerStyle={{ paddingTop: 100, paddingBottom: 40 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#3b82f6" />
@@ -239,11 +239,11 @@ export default function FinanceScreen() {
             <ActivityIndicator size="large" color="#3b82f6" />
           </View>
         ) : (
-          <View className="space-y-3.5 pb-12">
-            {/* 2-Tier KPI Summary Section */}
-            <View className="space-y-2">
+        <View className="space-y-5 pb-12">
+          {/* 2-Tier KPI Summary Section */}
+          <View className="space-y-3">
               {/* Hero Card: Total Income */}
-              <View className="bg-slate-900 border border-slate-800/80 p-4 rounded-2xl flex-row items-center justify-between shadow-sm">
+              <View className="bg-slate-900 border border-slate-800/80 p-5 rounded-3xl flex-row items-center justify-between shadow-sm">
                 <View>
                   <Text className="text-slate-400 text-xs font-normal mb-0.5">Total Income</Text>
                   <Text className="text-emerald-400 text-2xl font-semibold tracking-tight">
@@ -257,9 +257,9 @@ export default function FinanceScreen() {
               </View>
 
               {/* Sub Row: Membership Revenue & PT Revenue */}
-              <View className="flex-row space-x-2">
+              <View className="flex-row space-x-3">
                 {/* Membership Card */}
-                <View className="flex-1 bg-slate-900 border border-slate-800/80 p-3.5 rounded-2xl flex-row items-center justify-between shadow-sm">
+                <View className="flex-1 bg-slate-900 border border-slate-800/80 p-4 rounded-3xl flex-row items-center justify-between shadow-sm">
                   <View className="flex-1 pr-1">
                     <Text className="text-slate-400 text-[11px] font-normal" numberOfLines={1}>Membership</Text>
                     <Text className="text-rose-400 text-base font-semibold tracking-tight mt-0.5" numberOfLines={1}>
@@ -272,7 +272,7 @@ export default function FinanceScreen() {
                 </View>
 
                 {/* PT Revenue Card */}
-                <View className="flex-1 bg-slate-900 border border-slate-800/80 p-3.5 rounded-2xl flex-row items-center justify-between shadow-sm">
+                <View className="flex-1 bg-slate-900 border border-slate-800/80 p-4 rounded-3xl flex-row items-center justify-between shadow-sm">
                   <View className="flex-1 pr-1">
                     <Text className="text-slate-400 text-[11px] font-normal" numberOfLines={1}>PT Revenue</Text>
                     <Text className="text-amber-400 text-base font-semibold tracking-tight mt-0.5" numberOfLines={1}>
@@ -287,7 +287,7 @@ export default function FinanceScreen() {
             </View>
 
             {/* REPORT CARD 1: PT vs Membership Breakdown */}
-            <View className="bg-slate-900 border border-slate-800/80 p-4 rounded-2xl space-y-3.5 shadow-sm">
+            <View className="bg-slate-900 border border-slate-800/80 p-5 rounded-3xl space-y-4 shadow-sm">
               <View className="flex-row items-center border-b border-slate-800/60 pb-2.5">
                 <PieChart size={16} color="#3b82f6" className="mr-2" />
                 <Text className="text-slate-100 font-semibold text-xs">PT vs Membership Breakdown</Text>
@@ -300,9 +300,9 @@ export default function FinanceScreen() {
               </View>
 
               {/* Spacious 2-Row List */}
-              <View className="space-y-2 pt-0.5">
+              <View className="space-y-4 pt-2">
                 {/* Row 1: Membership */}
-                <View className="bg-transparent">
+                <View className="bg-transparent flex-row justify-between items-center">
                   <View className="flex-row items-center space-x-2.5">
                     <View className="h-2.5 w-2.5 rounded-full bg-rose-500" />
                     <View>
@@ -318,7 +318,7 @@ export default function FinanceScreen() {
                 </View>
 
                 {/* Row 2: PT */}
-                <View className="bg-transparent">
+                <View className="bg-transparent flex-row justify-between items-center">
                   <View className="flex-row items-center space-x-2.5">
                     <View className="h-2.5 w-2.5 rounded-full bg-amber-500" />
                     <View>
@@ -336,7 +336,7 @@ export default function FinanceScreen() {
             </View>
 
             {/* REPORT CARD 2: Membership: New vs Renewal Breakdown */}
-            <View className="bg-slate-900 border border-slate-800/80 p-4 rounded-2xl space-y-3.5 shadow-sm">
+            <View className="bg-slate-900 border border-slate-800/80 p-5 rounded-3xl space-y-4 shadow-sm">
               <View className="flex-row items-center border-b border-slate-800/60 pb-2.5">
                 <Users size={16} color="#10b981" className="mr-2" />
                 <Text className="text-slate-100 font-semibold text-xs">New vs Renewal Breakdown</Text>
@@ -349,9 +349,9 @@ export default function FinanceScreen() {
               </View>
 
               {/* Spacious 2-Row List */}
-              <View className="space-y-2 pt-0.5">
+              <View className="space-y-4 pt-2">
                 {/* Row 1: Renewal */}
-                <View className="bg-transparent">
+                <View className="bg-transparent flex-row justify-between items-center">
                   <View className="flex-row items-center space-x-2.5">
                     <View className="h-2.5 w-2.5 rounded-full bg-rose-500" />
                     <View>
@@ -367,7 +367,7 @@ export default function FinanceScreen() {
                 </View>
 
                 {/* Row 2: New Member */}
-                <View className="bg-transparent">
+                <View className="bg-transparent flex-row justify-between items-center">
                   <View className="flex-row items-center space-x-2.5">
                     <View className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
                     <View>
@@ -385,13 +385,13 @@ export default function FinanceScreen() {
             </View>
 
             {/* REPORT CARD 3: Payment Modes Breakdown (Spacious Row Layout) */}
-            <View className="bg-slate-900 border border-slate-800/80 p-4 rounded-2xl space-y-3 shadow-sm">
+            <View className="bg-slate-900 border border-slate-800/80 p-5 rounded-3xl space-y-4 shadow-sm">
               <View className="flex-row items-center border-b border-slate-800/60 pb-2.5">
                 <Wallet size={16} color="#c084fc" className="mr-2" />
                 <Text className="text-slate-100 font-semibold text-xs">Payment Methods Breakdown</Text>
               </View>
 
-              <View className="space-y-2">
+              <View className="space-y-4 pt-1">
                 {[
                   { key: 'upi', label: 'UPI Payment', color: 'text-purple-400', badge: 'bg-purple-500/20 text-purple-300 border-purple-500/30' },
                   { key: 'card', label: 'Card Payment', color: 'text-blue-400', badge: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
@@ -404,7 +404,7 @@ export default function FinanceScreen() {
                   const pct = Math.round((amount / total) * 100);
 
                   return (
-                    <View key={key} className="bg-transparent">
+                    <View key={key} className="bg-transparent flex-row items-center justify-between">
                       <View className="space-y-1">
                         <View className="flex-row items-center space-x-2">
                           <Text className={`text-sm font-semibold ${color}`}>{label}</Text>
@@ -422,15 +422,15 @@ export default function FinanceScreen() {
               </View>
             </View>
 
-            {/* REPORT CARD 4: Trainer Leaderboard (Rethought 3-Column Metric Layout) */}
+            {/* REPORT CARD 4: Trainer Leaderboard */}
             {trainerLeaderboard.length > 0 ? (
-              <View className="bg-slate-900 border border-slate-800/80 p-4 rounded-2xl space-y-3 shadow-sm">
+              <View className="bg-slate-900 border border-slate-800/80 p-5 rounded-3xl space-y-4 shadow-sm">
                 <View className="flex-row items-center border-b border-slate-800/60 pb-2.5">
                   <Trophy size={16} color="#eab308" className="mr-2" />
                   <Text className="text-slate-100 font-semibold text-xs">Trainer Leaderboard ({trainerLeaderboard.length})</Text>
                 </View>
 
-                <View className="space-y-3">
+                <View className="space-y-5 pt-1">
                   {trainerLeaderboard.map((t: any, index: number) => {
                     const trainerKey = t.id || `trainer-${index}`;
                     const isExpanded = expandedTrainerId === trainerKey;
@@ -444,7 +444,7 @@ export default function FinanceScreen() {
                         className="bg-transparent"
                       >
                         {/* Top Row: Avatar + Full Trainer Name (Left) | Chevron (Right) */}
-                        <View className="flex-row items-center justify-between">
+                        <View className="flex-row items-center justify-between mb-3.5">
                           <View className="flex-row items-center space-x-2.5 flex-1 pr-2">
                             <View className={`h-9 w-9 rounded-full ${getAvatarBg(t.name)} items-center justify-center shadow-sm`}>
                               <Text className="text-white font-medium text-xs">{getInitials(t.name)}</Text>
@@ -459,7 +459,7 @@ export default function FinanceScreen() {
                         </View>
 
                         {/* Bottom Metric Strip (3 Columns with Clear Uppercase Labels) */}
-                        <View className="flex-row justify-between items-center pt-2.5 border-t border-slate-800/60">
+                        <View className="flex-row justify-between items-center pt-3 border-t border-slate-800/60">
                           {/* Col 1: Clients */}
                           <View className="flex-1">
                             <Text className="text-slate-500 text-[9px] font-medium uppercase tracking-wider mb-0.5">CLIENTS</Text>
@@ -540,7 +540,7 @@ export default function FinanceScreen() {
 
             {/* REPORT CARD 5: Pending & Overdue Dues List */}
             {pendingDues.length > 0 ? (
-              <View className="bg-slate-900 border border-slate-800/80 p-4 rounded-2xl space-y-3 shadow-sm">
+              <View className="bg-slate-900 border border-slate-800/80 p-5 rounded-3xl space-y-4 shadow-sm">
                 <View className="flex-row justify-between items-center border-b border-slate-800/60 pb-2.5">
                   <View className="flex-row items-center">
                     <AlertCircle size={16} color="#f87171" className="mr-2" />
@@ -548,17 +548,17 @@ export default function FinanceScreen() {
                   </View>
                 </View>
 
-                <View className="space-y-2">
+                <View className="space-y-4 pt-1">
                   {pendingDues.slice(0, 5).map((item: any) => (
-                    <View key={item._id} className="bg-transparent">
+                    <View key={item._id} className="bg-transparent flex-row justify-between items-center">
                       <View>
                         <Text className="text-rose-400 text-xs font-semibold">{toTitleCase(item.name)}</Text>
-                        <Text className="text-slate-400 text-[10px] font-normal">📞 {item.phone || 'No phone'}</Text>
+                        <Text className="text-slate-400 text-[10px] font-normal mt-0.5">📞 {item.phone || 'No phone'}</Text>
                       </View>
 
                       <View className="items-end">
                         <Text className="text-rose-400 font-semibold text-xs">{formatCurrency(item.balance)}</Text>
-                        <Text className="text-slate-400 text-[9px] font-normal">Paid {formatCurrency(item.totalPaid)}</Text>
+                        <Text className="text-slate-400 text-[9px] font-normal mt-0.5">Paid {formatCurrency(item.totalPaid)}</Text>
                       </View>
                     </View>
                   ))}

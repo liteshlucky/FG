@@ -7,26 +7,36 @@ const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 export default function ScreenBackground() {
   return (
     <>
-      {/* Solid Dark Base Background */}
-      <View style={{ position: 'absolute', top: 0, left: 0, width: screenWidth, height: screenHeight, backgroundColor: '#020617' }} />
+      {/* Solid Midnight Navy Base Background */}
+      <View style={{ position: 'absolute', top: 0, left: 0, width: screenWidth, height: screenHeight, backgroundColor: '#020611' }} />
 
-      {/* Abstract Background Shapes */}
+      {/* Executive Sapphire / Deep Indigo Gradients */}
       <View style={{ position: 'absolute', top: 0, left: 0, width: screenWidth, height: screenHeight, overflow: 'hidden', pointerEvents: 'none' }}>
+        
+        {/* Massive Sapphire Sweep (Top Left to Center) */}
         <LinearGradient
-          colors={['rgba(59,130,246,0.35)', 'transparent']}
-          style={{ position: 'absolute', top: -100, left: -50, width: screenWidth * 0.8, height: screenWidth * 0.8, borderRadius: screenWidth * 0.4 }}
+          colors={['rgba(30, 58, 138, 0.45)', 'transparent']}
+          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+          style={{ position: 'absolute', top: '-10%', left: '-10%', width: screenWidth * 1.5, height: screenWidth * 1.5, borderRadius: screenWidth, transform: [{ scaleX: 1.2 }] }}
         />
+
+        {/* Deep Indigo Anchor (Bottom Right) */}
         <LinearGradient
-          colors={['rgba(139,92,246,0.25)', 'transparent']}
-          style={{ position: 'absolute', top: '25%', right: -100, width: screenWidth, height: screenWidth, borderRadius: screenWidth * 0.5 }}
+          colors={['rgba(49, 46, 129, 0.55)', 'transparent']}
+          start={{ x: 1, y: 1 }} end={{ x: 0, y: 0 }}
+          style={{ position: 'absolute', bottom: '-20%', right: '-20%', width: screenWidth * 1.4, height: screenWidth * 1.4, borderRadius: screenWidth, transform: [{ scaleY: 1.1 }] }}
         />
+
+        {/* Muted Slate Highlight (Center Top) */}
         <LinearGradient
-          colors={['rgba(16,185,129,0.2)', 'transparent']}
-          style={{ position: 'absolute', bottom: '10%', left: -50, width: screenWidth * 1.2, height: screenWidth * 1.2, borderRadius: screenWidth * 0.6 }}
+          colors={['rgba(51, 65, 85, 0.25)', 'transparent']}
+          start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
+          style={{ position: 'absolute', top: 0, left: '20%', width: screenWidth * 0.8, height: screenWidth * 0.6, borderRadius: screenWidth * 0.5 }}
         />
+
       </View>
 
-      {/* Glass Layer over Background */}
+      {/* Premium Matte Glass Overlay - Blends everything smoothly */}
       <View style={{ position: 'absolute', top: 0, left: 0, width: screenWidth, height: screenHeight, backgroundColor: 'rgba(2, 6, 23, 0.85)', pointerEvents: 'none' }} />
     </>
   );
