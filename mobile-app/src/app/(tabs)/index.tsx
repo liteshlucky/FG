@@ -2,10 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, ScrollView, RefreshControl, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { apiService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import { 
-  Users, UserCheck, UserX, UserPlus, DollarSign, 
-  Calendar, AlertCircle, Bell, Activity, ArrowUpRight, 
-  Clock, CheckCircle2, ChevronRight, Wallet 
+import {
+  Users, UserCheck, UserX, UserPlus, DollarSign,
+  Calendar, AlertCircle, Bell, Activity, ArrowUpRight,
+  Clock, CheckCircle2, ChevronRight, Wallet
 } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 
@@ -75,8 +75,8 @@ export default function DashboardScreen() {
     );
   }
 
-  const activePercent = stats?.totalClients 
-    ? Math.round(((stats.activeClients || 0) / stats.totalClients) * 100) 
+  const activePercent = stats?.totalClients
+    ? Math.round(((stats.activeClients || 0) / stats.totalClients) * 100)
     : 0;
 
   const formatCurrency = (val: number) => {
@@ -133,7 +133,7 @@ export default function DashboardScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-slate-950 px-4 py-4"
+      className="flex-1 bg-slate-950 px-2 py-4"
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#3b82f6" />
       }
@@ -149,7 +149,7 @@ export default function DashboardScreen() {
             <Text className="text-lg font-bold text-white leading-tight">{user?.name || 'Admin'}</Text>
           </View>
         </View>
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => router.push('/(tabs)/settings')}
           className="bg-slate-900 border border-slate-800 p-2.5 rounded-full"
         >
@@ -190,9 +190,9 @@ export default function DashboardScreen() {
         </View>
         {/* Custom Progress Bar */}
         <View className="w-full h-3 bg-slate-950 rounded-full overflow-hidden mb-2 border border-slate-800">
-          <View 
-            style={{ width: `${activePercent}%` }} 
-            className="h-full bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full" 
+          <View
+            style={{ width: `${activePercent}%` }}
+            className="h-full bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full"
           />
         </View>
         <Text className="text-[10px] text-slate-500 font-semibold">
@@ -239,7 +239,7 @@ export default function DashboardScreen() {
             <Text className="text-xs font-bold text-white">Financials</Text>
           </View>
           <View className="space-y-3">
-            <TouchableOpacity 
+            <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => router.push('/(tabs)/finance')}
               className="bg-slate-950/60 border border-slate-800/60 p-2.5 rounded-xl flex-row items-center justify-between"
@@ -251,7 +251,7 @@ export default function DashboardScreen() {
               <Text className="text-white font-extrabold text-xs">{stats?.totalOverdue || 0}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
+            <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => router.push('/(tabs)/finance')}
               className="bg-slate-950/60 border border-slate-800/60 p-2.5 rounded-xl flex-row items-center justify-between"
@@ -365,27 +365,8 @@ export default function DashboardScreen() {
         </View>
       </View>
 
-      {/* Quick Action Buttons */}
-      <Text className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 pl-1">Quick Actions</Text>
-      <View className="flex-row justify-between mb-10">
-        <TouchableOpacity
-          onPress={() => router.push('/member-form')}
-          activeOpacity={0.8}
-          className="w-[48%] bg-blue-600 active:bg-blue-700 py-4 px-4 rounded-2xl items-center flex-row justify-center space-x-2 shadow-lg shadow-blue-500/25"
-        >
-          <Users size={16} color="#ffffff" className="mr-2" />
-          <Text className="text-white font-black text-sm">Add Member</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => router.push('/(tabs)/finance')}
-          activeOpacity={0.8}
-          className="w-[48%] bg-slate-900 active:bg-slate-800 py-4 px-4 rounded-2xl items-center flex-row justify-center space-x-2 border border-slate-850"
-        >
-          <DollarSign size={16} color="#cbd5e1" className="mr-2" />
-          <Text className="text-slate-200 font-black text-sm">Record Payment</Text>
-        </TouchableOpacity>
-      </View>
+      {/* Bottom Padding */}
+      <View className="h-10" />
     </ScrollView>
   );
 }

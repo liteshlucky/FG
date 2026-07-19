@@ -131,6 +131,11 @@ export const apiService = {
     return response.data;
   },
 
+  async getTransactions(params?: { startDate?: string; endDate?: string; type?: string; page?: number; limit?: number }) {
+    const response = await api.get('/api/finance', { params });
+    return response.data;
+  },
+
   async getRenewals(params?: { month?: string | number; year?: string | number }) {
     const response = await api.get('/api/finance/renewals', { params });
     return response.data;

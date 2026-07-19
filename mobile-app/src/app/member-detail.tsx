@@ -212,7 +212,7 @@ export default function MemberDetailScreen() {
   return (
     <ScrollView className="flex-1 bg-slate-950 px-4 py-4">
       {/* Back Header */}
-      <View className="mb-4 flex-row items-center justify-between">
+      <View className="mb-4 flex-row items-center">
         <TouchableOpacity
           onPress={() => router.back()}
           style={{ outlineStyle: 'none' } as any}
@@ -220,15 +220,6 @@ export default function MemberDetailScreen() {
         >
           <ArrowLeft size={16} color="#94a3b8" className="mr-1.5" />
           <Text className="text-slate-300 font-medium text-xs">Back to Roster</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => router.push({ pathname: '/member-form', params: { id: member._id } })}
-          style={{ outlineStyle: 'none' } as any}
-          className="bg-blue-600 px-3.5 py-2 rounded-xl flex-row items-center"
-        >
-          <Edit size={14} color="#ffffff" className="mr-1.5" />
-          <Text className="text-white font-medium text-xs">Edit Profile</Text>
         </TouchableOpacity>
       </View>
 
@@ -382,15 +373,8 @@ export default function MemberDetailScreen() {
         </View>
       </View>
 
-      {/* Delete Action Button */}
-      <TouchableOpacity
-        onPress={handleDelete}
-        style={{ outlineStyle: 'none' } as any}
-        className="w-full bg-rose-950/60 border border-rose-900/60 active:bg-rose-900/40 py-3.5 rounded-xl items-center justify-center flex-row mb-10"
-      >
-        <Trash2 size={16} color="#f87171" className="mr-2" />
-        <Text className="text-rose-400 font-medium text-sm">Delete Member Record</Text>
-      </TouchableOpacity>
+      {/* Bottom Padding */}
+      <View className="h-10" />
     </ScrollView>
   );
 }

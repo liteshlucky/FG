@@ -102,7 +102,7 @@ export async function GET(request) {
         // Sort by date descending
         allRecords.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-        // Calculate Summary
+        // Calculate Summary across all matching records
         const summary = allRecords.reduce((acc, curr) => {
             if (curr.type === 'income') acc.totalIncome += curr.amount;
             if (curr.type === 'expense') acc.totalExpense += curr.amount;
@@ -111,7 +111,27 @@ export async function GET(request) {
 
         summary.netBalance = summary.totalIncome - summary.totalExpense;
 
-        return NextResponse.json({ success: true, data: { summary, records: allRecords } });
+        // Pagination (Default limit = 20)
+        const page = parseInt(searchParams.get('page') || '1', 10);
+        const limit = parseInt(searchParams.get('limit') || '20', 10);
+        const totalRecords = allRecords.length;
+        const startIndex = (page - 1) * limit;
+        const paginatedRecords = allRecords.slice(startIndex, startIndex + limit);
+        const hasMore = startIndex + limit < totalRecords;
+
+        return NextResponse.json({
+            success: true,
+            data: {
+                summary,
+                records: paginatedRecords,
+                pagination: {
+                    page,
+                    limit,
+                    totalRecords,
+                    hasMore
+                }
+            }
+        });
 
     } catch (error) {
         console.error('Finance API Error:', error);

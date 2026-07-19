@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { Dumbbell, Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -21,7 +21,7 @@ export default function LoginScreen() {
       return;
     }
     setError('');
-    
+
     const res = await login(email, password);
     if (!res.success) {
       setError(res.error || 'Invalid email or password');
@@ -34,7 +34,7 @@ export default function LoginScreen() {
       className="flex-1 bg-slate-950"
     >
       <StatusBar style="light" />
-      
+
       {/* Background glow effects */}
       <View className="absolute top-[-100] left-[-100] w-[300] h-[300] rounded-full bg-blue-600/10 blur-[80px]" />
       <View className="absolute bottom-[-100] right-[-100] w-[300] h-[300] rounded-full bg-violet-600/10 blur-[80px]" />
@@ -43,13 +43,15 @@ export default function LoginScreen() {
         <View className="flex-1 justify-center px-6 py-12">
           {/* Logo & Header */}
           <View className="items-center mb-10">
-            <View className="bg-gradient-to-br from-blue-500 to-violet-600 p-4 rounded-3xl mb-4 shadow-2xl shadow-blue-500/20">
-              <Dumbbell size={40} color="#ffffff" />
-            </View>
-            <Text className="text-4xl font-black text-white tracking-tight text-center">
-              Fitness <Text className="text-blue-500">Garage</Text>
+            <Image
+              source={require('../../assets/images/logo.png')}
+              style={{ width: 72, height: 72 }}
+              resizeMode="contain"
+            />
+            <Text className="text-3xl font-black text-white tracking-tight text-center mt-3">
+              Fitness <Text className="text-rose-500">Garage</Text>
             </Text>
-            <Text className="text-sm text-slate-400 text-center mt-2 font-medium">
+            <Text className="text-xs text-slate-400 text-center mt-2 font-medium tracking-wide">
               Gym Management Admin Portal
             </Text>
           </View>
@@ -65,10 +67,9 @@ export default function LoginScreen() {
             {/* Email Input */}
             <View className="space-y-2">
               <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider pl-1">Email Address</Text>
-              <View 
-                className={`flex-row items-center bg-slate-950/60 rounded-2xl border px-4 py-3 transition-colors ${
-                  emailFocused ? 'border-blue-500 shadow-lg shadow-blue-500/10' : 'border-slate-800'
-                }`}
+              <View
+                className={`flex-row items-center bg-slate-950/60 rounded-2xl border px-2 py-3 transition-colors ${emailFocused ? 'border-blue-500 shadow-lg shadow-blue-500/10' : 'border-slate-800'
+                  }`}
               >
                 <Mail size={18} className={`mr-3 ${emailFocused ? 'text-blue-500' : 'text-slate-500'}`} />
                 <TextInput
@@ -89,10 +90,9 @@ export default function LoginScreen() {
             {/* Password Input */}
             <View className="space-y-2">
               <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider pl-1">Password</Text>
-              <View 
-                className={`flex-row items-center bg-slate-950/60 rounded-2xl border px-4 py-3 transition-colors ${
-                  passwordFocused ? 'border-blue-500 shadow-lg shadow-blue-500/10' : 'border-slate-800'
-                }`}
+              <View
+                className={`flex-row items-center bg-slate-950/60 rounded-2xl border px-4 py-3 transition-colors ${passwordFocused ? 'border-blue-500 shadow-lg shadow-blue-500/10' : 'border-slate-800'
+                  }`}
               >
                 <Lock size={18} className={`mr-3 ${passwordFocused ? 'text-blue-500' : 'text-slate-500'}`} />
                 <TextInput

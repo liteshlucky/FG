@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, FlatList, TextInput, TouchableOpacity, ActivityIndicator, RefreshControl, ScrollView, Modal, Alert } from 'react-native';
+import { View, Text, FlatList, TextInput, TouchableOpacity, ActivityIndicator, RefreshControl, ScrollView, Modal } from 'react-native';
 import { apiService } from '../../services/api';
-import { Plus, Search, Calendar, DollarSign, Edit3, Trash2, Phone, ChevronRight, ChevronDown, Check, X, MoreVertical } from 'lucide-react-native';
+import { Search, Phone, ChevronRight, ChevronDown, Check, X } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 
 interface Member {
@@ -28,9 +28,7 @@ export default function MembersScreen() {
   const [paymentFilter, setPaymentFilter] = useState('all');
   const [searchFocused, setSearchFocused] = useState(false);
 
-  // Bottom Sheet Modals
-  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
-  const [actionModalVisible, setActionModalVisible] = useState(false);
+  // Bottom Sheet Filter Modals
   const [statusPickerVisible, setStatusPickerVisible] = useState(false);
   const [paymentPickerVisible, setPaymentPickerVisible] = useState(false);
 
@@ -64,40 +62,6 @@ export default function MembersScreen() {
   const onRefresh = () => {
     setRefreshing(true);
     fetchMembers(true);
-  };
-
-  const handleOpenActions = (member: Member) => {
-    setSelectedMember(member);
-    setActionModalVisible(true);
-  };
-
-  const handleDeleteMember = (member: Member) => {
-    setActionModalVisible(false);
-    setTimeout(() => {
-      Alert.alert(
-        'Delete Member',
-        `Are you sure you want to delete ${toTitleCase(member.name)}?`,
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { 
-            text: 'Delete', 
-            style: 'destructive', 
-            onPress: async () => {
-              try {
-                const res = await apiService.deleteMember(member._id);
-                if (res.success) {
-                  fetchMembers();
-                } else {
-                  Alert.alert('Error', res.error || 'Failed to delete member');
-                }
-              } catch (err) {
-                Alert.alert('Error', 'Failed to delete member');
-              }
-            } 
-          }
-        ]
-      );
-    }, 200);
   };
 
   const toTitleCase = (str: string) => {
@@ -190,19 +154,9 @@ export default function MembersScreen() {
       {/* Top Header Row */}
       <View className="px-4 pt-4 pb-2 flex-row justify-between items-center">
         <View className="flex-row items-baseline">
-          <Text className="text-xl font-semibold text-slate-100 tracking-tight">Members</Text>
+          <Text className="text-xl font-semibold text-slate-100 tracking-tight">Members Directory</Text>
           <Text className="text-xs font-normal text-slate-400 ml-1.5">({totalCount})</Text>
         </View>
-        
-        <TouchableOpacity
-          onPress={() => router.push('/member-form')}
-          activeOpacity={0.8}
-          style={{ outlineStyle: 'none' } as any}
-          className="bg-red-600 active:bg-red-700 px-3.5 py-2 rounded-xl flex-row items-center shadow-sm"
-        >
-          <Plus size={15} color="#ffffff" className="mr-1.5" />
-          <Text className="text-white font-medium text-xs">Add Member</Text>
-        </TouchableOpacity>
       </View>
 
       {/* Search Bar & Dropdown Filter Row */}
@@ -301,20 +255,8 @@ export default function MembersScreen() {
                     </Text>
                   </View>
 
-                  <View className="flex-row items-center space-x-2">
-                    <View className="bg-slate-800/80 border border-slate-700/60 px-2.5 py-1 rounded-lg">
-                      <Text className="text-slate-400 font-normal text-xs">#{item.memberId || 'N/A'}</Text>
-                    </View>
-                    <TouchableOpacity
-                      onPress={(e) => {
-                        e.stopPropagation();
-                        handleOpenActions(item);
-                      }}
-                      style={{ outlineStyle: 'none' } as any}
-                      className="p-1 rounded-lg bg-slate-800/60 active:bg-slate-700/60"
-                    >
-                      <MoreVertical size={16} color="#94a3b8" />
-                    </TouchableOpacity>
+                  <View className="bg-slate-800/80 border border-slate-700/60 px-2.5 py-1 rounded-lg">
+                    <Text className="text-slate-400 font-normal text-xs">#{item.memberId || 'N/A'}</Text>
                   </View>
                 </View>
 
@@ -458,135 +400,6 @@ export default function MembersScreen() {
                   {paymentFilter === opt.value ? <Check size={16} color="#10b981" /> : null}
                 </TouchableOpacity>
               ))}
-            </View>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </Modal>
-
-      {/* 3. Quick Actions Bottom Sheet Modal */}
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={actionModalVisible}
-        onRequestClose={() => setActionModalVisible(false)}
-      >
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={() => setActionModalVisible(false)}
-          style={{ outlineStyle: 'none' } as any}
-          className="flex-1 bg-black/75 justify-end"
-        >
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={(e) => e.stopPropagation()}
-            style={{ outlineStyle: 'none' } as any}
-            className="bg-slate-900 border-t border-slate-800 rounded-t-3xl p-6 space-y-4"
-          >
-            {selectedMember ? (
-              <View className="flex-row items-center justify-between border-b border-slate-800 pb-4 mb-2">
-                <View className="flex-row items-center">
-                  <View className={`h-12 w-12 rounded-full ${getAvatarBg(selectedMember.name)} items-center justify-center mr-3`}>
-                    <Text className="text-white font-medium text-base">{getInitials(selectedMember.name)}</Text>
-                  </View>
-                  <View>
-                    <Text className="text-rose-400 font-medium text-lg">{toTitleCase(selectedMember.name)}</Text>
-                    <Text className="text-slate-400 text-xs font-normal">
-                      ID #{selectedMember.memberId} • 📞 {selectedMember.phone || 'N/A'}
-                    </Text>
-                  </View>
-                </View>
-
-                <TouchableOpacity 
-                  onPress={() => setActionModalVisible(false)}
-                  style={{ outlineStyle: 'none' } as any}
-                  className="bg-slate-800 p-2 rounded-full"
-                >
-                  <X size={18} color="#94a3b8" />
-                </TouchableOpacity>
-              </View>
-            ) : null}
-
-            <View className="space-y-3">
-              {/* Renew */}
-              <TouchableOpacity
-                onPress={() => {
-                  setActionModalVisible(false);
-                  router.push({ pathname: '/member-detail', params: { id: selectedMember?._id } });
-                }}
-                style={{ outlineStyle: 'none' } as any}
-                className="bg-purple-500/10 border border-purple-500/20 p-4 rounded-2xl flex-row items-center justify-between active:bg-purple-500/20"
-              >
-                <View className="flex-row items-center">
-                  <View className="bg-purple-500/20 p-2.5 rounded-xl mr-3">
-                    <Calendar size={20} color="#c084fc" />
-                  </View>
-                  <View>
-                    <Text className="text-purple-300 font-medium text-base">Renew Membership</Text>
-                    <Text className="text-purple-400/70 text-xs font-normal">Extend plan or switch membership</Text>
-                  </View>
-                </View>
-                <ChevronRight size={18} color="#c084fc" />
-              </TouchableOpacity>
-
-              {/* Pay */}
-              <TouchableOpacity
-                onPress={() => {
-                  setActionModalVisible(false);
-                  router.push({ pathname: '/member-detail', params: { id: selectedMember?._id } });
-                }}
-                style={{ outlineStyle: 'none' } as any}
-                className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-2xl flex-row items-center justify-between active:bg-emerald-500/20"
-              >
-                <View className="flex-row items-center">
-                  <View className="bg-emerald-500/20 p-2.5 rounded-xl mr-3">
-                    <DollarSign size={20} color="#4ade80" />
-                  </View>
-                  <View>
-                    <Text className="text-emerald-300 font-medium text-base">Record Payment</Text>
-                    <Text className="text-emerald-400/70 text-xs font-normal">Clear dues or add transaction</Text>
-                  </View>
-                </View>
-                <ChevronRight size={18} color="#4ade80" />
-              </TouchableOpacity>
-
-              {/* Edit */}
-              <TouchableOpacity
-                onPress={() => {
-                  setActionModalVisible(false);
-                  router.push({ pathname: '/member-form', params: { id: selectedMember?._id } });
-                }}
-                style={{ outlineStyle: 'none' } as any}
-                className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-2xl flex-row items-center justify-between active:bg-amber-500/20"
-              >
-                <View className="flex-row items-center">
-                  <View className="bg-amber-500/20 p-2.5 rounded-xl mr-3">
-                    <Edit3 size={20} color="#f87171" />
-                  </View>
-                  <View>
-                    <Text className="text-amber-300 font-medium text-base">Edit Member Details</Text>
-                    <Text className="text-amber-400/70 text-xs font-normal">Update contact, plan, or personal info</Text>
-                  </View>
-                </View>
-                <ChevronRight size={18} color="#f87171" />
-              </TouchableOpacity>
-
-              {/* Delete */}
-              <TouchableOpacity
-                onPress={() => selectedMember && handleDeleteMember(selectedMember)}
-                style={{ outlineStyle: 'none' } as any}
-                className="bg-rose-500/10 border border-rose-500/20 p-4 rounded-2xl flex-row items-center justify-between active:bg-rose-500/20"
-              >
-                <View className="flex-row items-center">
-                  <View className="bg-rose-500/20 p-2.5 rounded-xl mr-3">
-                    <Trash2 size={20} color="#ef4444" />
-                  </View>
-                  <View>
-                    <Text className="text-rose-400 font-medium text-base">Delete Member</Text>
-                    <Text className="text-rose-500/70 text-xs font-normal">Remove record permanently</Text>
-                  </View>
-                </View>
-                <ChevronRight size={18} color="#ef4444" />
-              </TouchableOpacity>
             </View>
           </TouchableOpacity>
         </TouchableOpacity>
