@@ -12,3 +12,7 @@
   --font-display: Montserrat, ui-sans-serif, system-ui, sans-serif;
   --font-sans: Montserrat, ui-sans-serif, system-ui, sans-serif;
 }
+
+body {
+  background-color: #020617 !important;
+}

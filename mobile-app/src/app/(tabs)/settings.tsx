@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { User, Mail, LogOut, Shield } from 'lucide-react-native';
+import ScreenBackground from '../../components/ScreenBackground';
 
 export default function SettingsScreen() {
   const { user, logout } = useAuth();
@@ -18,7 +19,9 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-slate-950 px-6 justify-between" style={{ paddingTop: 140, paddingBottom: 32 }}>
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
+      <ScreenBackground />
+      <View className="bg-transparent" style={{ paddingTop: 100, paddingBottom: 32, flex: 1 }}>
       <View className="space-y-6">
         {/* User Card */}
         <View className="bg-slate-900 border border-slate-800 p-6 rounded-2xl items-center mb-6">
@@ -57,6 +60,7 @@ export default function SettingsScreen() {
         <LogOut size={18} className="text-rose-500 mr-2" />
         <Text className="text-rose-500 font-medium text-base">Sign Out</Text>
       </TouchableOpacity>
+      </View>
     </View>
   );
 }

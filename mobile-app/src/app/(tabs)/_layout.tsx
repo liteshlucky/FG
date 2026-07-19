@@ -5,8 +5,9 @@ import { useAuth } from '../../context/AuthContext';
 import { Alert, TouchableOpacity, View, Image, Text, Modal, ScrollView, Animated, Dimensions, LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 
-const { width: screenWidth } = Dimensions.get('window');
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
 function TabIcon({ isFocused, icon: IconComponent }: any) {
   const translateYAnim = useRef(new Animated.Value(isFocused ? -24 : 0)).current;
@@ -197,9 +198,11 @@ export default function TabsLayout() {
   ];
 
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: '#020617' }}>
+
       <Tabs
         tabBar={(props) => <CustomTabBar {...props} />}
+        sceneContainerStyle={{ backgroundColor: 'transparent' }}
         screenOptions={{
           headerTransparent: true,
           header: ({ route, options, navigation }) => {
@@ -360,6 +363,6 @@ export default function TabsLayout() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
-    </>
+    </View>
   );
 }

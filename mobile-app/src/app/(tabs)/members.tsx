@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, FlatList, TextInput, TouchableOpacity, ActivityIndicator, RefreshControl, ScrollView, Modal } from 'react-native';
 import { apiService } from '../../services/api';
+import ScreenBackground from '../../components/ScreenBackground';
 import { Search, Phone, ChevronRight, ChevronDown, Check, X } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 
@@ -150,9 +151,10 @@ export default function MembersScreen() {
   ];
 
   return (
-    <View className="flex-1 bg-slate-950">
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
+      <ScreenBackground />
       {/* Top Header Row */}
-      <View className="px-4 pb-2 flex-row justify-between items-center" style={{ paddingTop: 80 }}>
+      <View className="px-4 pb-2 flex-row justify-between items-center" style={{ paddingTop: 100 }}>
         <View className="flex-row items-baseline">
           <Text className="text-xl font-semibold text-slate-100 tracking-tight">Members Directory</Text>
           <Text className="text-xs font-normal text-slate-400 ml-1.5">({totalCount})</Text>
@@ -336,8 +338,8 @@ export default function MembersScreen() {
                   }}
                   style={{ outlineStyle: 'none' } as any}
                   className={`p-3.5 rounded-2xl border flex-row items-center justify-between ${statusFilter === opt.value
-                      ? 'bg-blue-600/20 border-blue-500/50'
-                      : 'bg-slate-950/60 border-slate-800'
+                    ? 'bg-blue-600/20 border-blue-500/50'
+                    : 'bg-slate-950/60 border-slate-800'
                     }`}
                 >
                   <Text className={`text-sm font-medium ${statusFilter === opt.value ? 'text-blue-400 font-semibold' : 'text-slate-200'}`}>
@@ -387,8 +389,8 @@ export default function MembersScreen() {
                   }}
                   style={{ outlineStyle: 'none' } as any}
                   className={`p-3.5 rounded-2xl border flex-row items-center justify-between ${paymentFilter === opt.value
-                      ? 'bg-emerald-600/20 border-emerald-500/50'
-                      : 'bg-slate-950/60 border-slate-800'
+                    ? 'bg-emerald-600/20 border-emerald-500/50'
+                    : 'bg-slate-950/60 border-slate-800'
                     }`}
                 >
                   <Text className={`text-sm font-medium ${paymentFilter === opt.value ? 'text-emerald-400 font-semibold' : 'text-slate-200'}`}>
