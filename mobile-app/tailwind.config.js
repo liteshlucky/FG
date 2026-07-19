@@ -6,11 +6,11 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['WorkSans_400Regular', 'Work Sans', 'sans-serif'],
-        worksans: ['WorkSans_400Regular', 'Work Sans', 'sans-serif'],
-        medium: ['WorkSans_500Medium', 'Work Sans', 'sans-serif'],
-        semibold: ['WorkSans_600SemiBold', 'Work Sans', 'sans-serif'],
-        bold: ['WorkSans_700Bold', 'Work Sans', 'sans-serif'],
+        sans: ['Montserrat_400Regular', 'Montserrat', 'sans-serif'],
+        montserrat: ['Montserrat_400Regular', 'Montserrat', 'sans-serif'],
+        medium: ['Montserrat_500Medium', 'Montserrat', 'sans-serif'],
+        semibold: ['Montserrat_600SemiBold', 'Montserrat', 'sans-serif'],
+        bold: ['Montserrat_700Bold', 'Montserrat', 'sans-serif'],
       },
     },
   },

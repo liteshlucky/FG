@@ -187,7 +187,7 @@ export default function MemberFormScreen() {
       <ScrollView className="flex-1 px-4 py-4" contentContainerStyle={{ paddingBottom: 60 }}>
         {/* Personal Details Section */}
         <View className="bg-slate-900 border border-slate-800 p-5 rounded-2xl mb-5 space-y-4">
-          <Text className="text-base font-bold text-white border-b border-slate-800 pb-2 flex-row items-center">
+          <Text className="text-base font-medium text-white border-b border-slate-800 pb-2 flex-row items-center">
             <User size={16} className="text-blue-500 mr-2" /> Personal Details
           </Text>
 
@@ -239,7 +239,7 @@ export default function MemberFormScreen() {
                     gender === g ? 'bg-blue-600 border-blue-600' : 'bg-slate-800 border-slate-750'
                   }`}
                 >
-                  <Text className={`text-xs font-bold ${gender === g ? 'text-white' : 'text-slate-400'}`}>
+                  <Text className={`text-xs font-medium ${gender === g ? 'text-white' : 'text-slate-400'}`}>
                     {g}
                   </Text>
                 </TouchableOpacity>
@@ -265,7 +265,7 @@ export default function MemberFormScreen() {
                       status === s ? activeStyle : 'bg-slate-800 border-slate-750'
                     }`}
                   >
-                    <Text className={`text-xs font-bold ${status === s ? 'text-white' : 'text-slate-400'}`}>
+                    <Text className={`text-xs font-medium ${status === s ? 'text-white' : 'text-slate-400'}`}>
                       {s}
                     </Text>
                   </TouchableOpacity>
@@ -277,7 +277,7 @@ export default function MemberFormScreen() {
 
         {/* Membership Details Section */}
         <View className="bg-slate-900 border border-slate-800 p-5 rounded-2xl mb-5 space-y-4">
-          <Text className="text-base font-bold text-white border-b border-slate-800 pb-2 flex-row items-center">
+          <Text className="text-base font-medium text-white border-b border-slate-800 pb-2 flex-row items-center">
             <Award size={16} className="text-blue-500 mr-2" /> Membership Package
           </Text>
 
@@ -293,7 +293,7 @@ export default function MemberFormScreen() {
                     selectedPlanId === p._id ? 'bg-blue-600 border-blue-600' : 'bg-slate-800 border-slate-750'
                   }`}
                 >
-                  <Text className={`text-xs font-bold ${selectedPlanId === p._id ? 'text-white' : 'text-slate-300'}`}>
+                  <Text className={`text-xs font-medium ${selectedPlanId === p._id ? 'text-white' : 'text-slate-300'}`}>
                     {p.name}
                   </Text>
                 </TouchableOpacity>
@@ -335,7 +335,7 @@ export default function MemberFormScreen() {
 
         {/* PT Section (Optional) */}
         <View className="bg-slate-900 border border-slate-800 p-5 rounded-2xl mb-6 space-y-4">
-          <Text className="text-base font-bold text-white border-b border-slate-800 pb-2 flex-row items-center">
+          <Text className="text-base font-medium text-white border-b border-slate-800 pb-2 flex-row items-center">
             <Users size={16} className="text-blue-500 mr-2" /> Personal Training (Optional)
           </Text>
 
@@ -349,7 +349,7 @@ export default function MemberFormScreen() {
                   selectedPtPlanId === '' ? 'bg-blue-600 border-blue-600' : 'bg-slate-800 border-slate-750'
                 }`}
               >
-                <Text className={`text-xs font-bold ${selectedPtPlanId === '' ? 'text-white' : 'text-slate-300'}`}>
+                <Text className={`text-xs font-medium ${selectedPtPlanId === '' ? 'text-white' : 'text-slate-300'}`}>
                   No PT Plan
                 </Text>
               </TouchableOpacity>
@@ -361,7 +361,7 @@ export default function MemberFormScreen() {
                     selectedPtPlanId === p._id ? 'bg-blue-600 border-blue-600' : 'bg-slate-800 border-slate-750'
                   }`}
                 >
-                  <Text className={`text-xs font-bold ${selectedPtPlanId === p._id ? 'text-white' : 'text-slate-300'}`}>
+                  <Text className={`text-xs font-medium ${selectedPtPlanId === p._id ? 'text-white' : 'text-slate-300'}`}>
                     {p.name}
                   </Text>
                 </TouchableOpacity>
@@ -383,7 +383,7 @@ export default function MemberFormScreen() {
                         selectedTrainerId === t._id ? 'bg-blue-600 border-blue-600' : 'bg-slate-800 border-slate-750'
                       }`}
                     >
-                      <Text className={`text-xs font-bold ${selectedTrainerId === t._id ? 'text-white' : 'text-slate-300'}`}>
+                      <Text className={`text-xs font-medium ${selectedTrainerId === t._id ? 'text-white' : 'text-slate-300'}`}>
                         {t.name}
                       </Text>
                     </TouchableOpacity>
@@ -426,7 +426,7 @@ export default function MemberFormScreen() {
           ) : (
             <>
               <Save size={18} color="#ffffff" className="mr-2" />
-              <Text className="text-white font-bold text-base">{isEdit ? 'Save Changes' : 'Register Member'}</Text>
+              <Text className="text-white font-medium text-base">{isEdit ? 'Save Changes' : 'Register Member'}</Text>
             </>
           )}
         </TouchableOpacity>

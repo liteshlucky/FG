@@ -191,7 +191,8 @@ export default function FinanceScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-slate-950 px-3 pt-4"
+      className="flex-1 bg-slate-950 px-3"
+      contentContainerStyle={{ paddingTop: 140, paddingBottom: 40 }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#3b82f6" />
       }
@@ -199,7 +200,7 @@ export default function FinanceScreen() {
       {/* Header & Integrated Period Selector Button */}
       <View className="flex-row justify-between items-start mb-4">
         <View className="flex-1 pr-2">
-          <Text className="text-xl font-bold text-slate-100 tracking-tight">Financial Analytics</Text>
+          <Text className="text-xl font-medium text-slate-100 tracking-tight">Financial Analytics</Text>
           {dateRange ? (
             <Text className="text-xs font-semibold text-emerald-400 mt-0.5">
               {formatMonthLabel(dateRange.startDate)} → {formatMonthLabel(dateRange.endDate)}
@@ -309,7 +310,7 @@ export default function FinanceScreen() {
 
                 <View className="items-end">
                   <Text className="text-slate-100 font-semibold text-sm tracking-tight">{formatCurrency(membershipItem.value)}</Text>
-                  <Text className="text-rose-400 text-[10px] font-bold">{memPct}% Share</Text>
+                  <Text className="text-rose-400 text-[10px] font-medium">{memPct}% Share</Text>
                 </View>
               </View>
 
@@ -325,7 +326,7 @@ export default function FinanceScreen() {
 
                 <View className="items-end">
                   <Text className="text-slate-100 font-semibold text-sm tracking-tight">{formatCurrency(ptItem.value)}</Text>
-                  <Text className="text-amber-400 text-[10px] font-bold">{ptPct}% Share</Text>
+                  <Text className="text-amber-400 text-[10px] font-medium">{ptPct}% Share</Text>
                 </View>
               </View>
             </View>
@@ -358,7 +359,7 @@ export default function FinanceScreen() {
 
                 <View className="items-end">
                   <Text className="text-slate-100 font-semibold text-sm tracking-tight">{formatCurrency(renewalItem.value)}</Text>
-                  <Text className="text-rose-400 text-[10px] font-bold">{renPct}% Share</Text>
+                  <Text className="text-rose-400 text-[10px] font-medium">{renPct}% Share</Text>
                 </View>
               </View>
 
@@ -374,7 +375,7 @@ export default function FinanceScreen() {
 
                 <View className="items-end">
                   <Text className="text-slate-100 font-semibold text-sm tracking-tight">{formatCurrency(newMemberItem.value)}</Text>
-                  <Text className="text-emerald-400 text-[10px] font-bold">{newMemberPct}% Share</Text>
+                  <Text className="text-emerald-400 text-[10px] font-medium">{newMemberPct}% Share</Text>
                 </View>
               </View>
             </View>
@@ -405,7 +406,7 @@ export default function FinanceScreen() {
                       <View className="flex-row items-center space-x-2">
                         <Text className={`text-sm font-semibold ${color}`}>{label}</Text>
                         <View className={`px-2 py-0.5 rounded-full border ${badge}`}>
-                          <Text className="text-[10px] font-bold">{pct}%</Text>
+                          <Text className="text-[10px] font-medium">{pct}%</Text>
                         </View>
                       </View>
                       <Text className="text-slate-400 text-xs font-normal">{count} Payments recorded</Text>
@@ -458,20 +459,20 @@ export default function FinanceScreen() {
                       <View className="flex-row justify-between items-center pt-2.5 border-t border-slate-800/60">
                         {/* Col 1: Clients */}
                         <View className="flex-1">
-                          <Text className="text-slate-500 text-[9px] font-bold uppercase tracking-wider mb-0.5">CLIENTS</Text>
+                          <Text className="text-slate-500 text-[9px] font-medium uppercase tracking-wider mb-0.5">CLIENTS</Text>
                           <Text className="text-blue-400 text-xs font-semibold">{t.ptCount || 0} Active</Text>
                         </View>
 
                         {/* Col 2: PT Revenue */}
                         <View className="flex-1 items-center">
-                          <Text className="text-slate-500 text-[9px] font-bold uppercase tracking-wider mb-0.5">PT REVENUE</Text>
+                          <Text className="text-slate-500 text-[9px] font-medium uppercase tracking-wider mb-0.5">PT REVENUE</Text>
                           <Text className="text-slate-200 text-xs font-semibold">{formatCurrency(t.revenue)}</Text>
                         </View>
 
                         {/* Col 3: Incentive */}
                         <View className="flex-1 items-end">
-                          <Text className="text-slate-500 text-[9px] font-bold uppercase tracking-wider mb-0.5">INCENTIVE</Text>
-                          <Text className="text-emerald-400 text-xs font-bold">{formatCurrency(t.incentive)}</Text>
+                          <Text className="text-slate-500 text-[9px] font-medium uppercase tracking-wider mb-0.5">INCENTIVE</Text>
+                          <Text className="text-emerald-400 text-xs font-medium">{formatCurrency(t.incentive)}</Text>
                         </View>
                       </View>
 
@@ -518,7 +519,7 @@ export default function FinanceScreen() {
                                 <Text className="text-slate-300 text-xs font-semibold">TOTAL</Text>
                                 <View className="flex-row items-center space-x-3">
                                   <Text className="text-slate-200 font-semibold text-xs">{formatCurrency(t.revenue)}</Text>
-                                  <Text className="text-emerald-400 font-bold text-xs">{formatCurrency(t.incentive)}</Text>
+                                  <Text className="text-emerald-400 font-medium text-xs">{formatCurrency(t.incentive)}</Text>
                                 </View>
                               </View>
                             </View>

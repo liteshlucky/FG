@@ -133,7 +133,8 @@ export default function DashboardScreen() {
 
   return (
     <ScrollView
-      className="flex-1 bg-slate-950 px-2 py-4"
+      className="flex-1 bg-slate-950 px-2"
+      contentContainerStyle={{ paddingTop: 20, paddingBottom: 40 }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#3b82f6" />
       }
@@ -142,11 +143,11 @@ export default function DashboardScreen() {
       <View className="mb-6 flex-row items-center justify-between bg-slate-900/40 border border-slate-900 p-4 rounded-3xl">
         <View className="flex-row items-center space-x-3">
           <View className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
-            <Text className="text-white font-extrabold text-base">{user?.name?.[0] || 'A'}</Text>
+            <Text className="text-white font-semibold text-base">{user?.name?.[0] || 'A'}</Text>
           </View>
           <View className="pl-3">
             <Text className="text-slate-400 text-xs font-semibold">Welcome back</Text>
-            <Text className="text-lg font-bold text-white leading-tight">{user?.name || 'Admin'}</Text>
+            <Text className="text-lg font-medium text-white leading-tight">{user?.name || 'Admin'}</Text>
           </View>
         </View>
         <TouchableOpacity
@@ -171,12 +172,12 @@ export default function DashboardScreen() {
               <View className={`${stat.bgColor} p-2.5 rounded-xl`}>
                 <stat.icon size={18} className={stat.textColor} />
               </View>
-              <Text className="text-[9px] font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+              <Text className="text-[9px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
                 {stat.trend}
               </Text>
             </View>
-            <Text className="text-2xl font-black text-white">{stat.value}</Text>
-            <Text className="text-slate-300 text-xs font-bold mt-1.5">{stat.name}</Text>
+            <Text className="text-2xl font-bold text-white">{stat.value}</Text>
+            <Text className="text-slate-300 text-xs font-medium mt-1.5">{stat.name}</Text>
             <Text className="text-slate-500 text-[10px] mt-0.5">{stat.subtext}</Text>
           </TouchableOpacity>
         ))}
@@ -185,8 +186,8 @@ export default function DashboardScreen() {
       {/* Interactive Gauge Panel */}
       <View className="bg-slate-900 border border-slate-850 p-5 rounded-3xl mb-6">
         <View className="flex-row justify-between items-center mb-2">
-          <Text className="text-slate-300 text-xs font-bold uppercase tracking-wider">Active Client Ratio</Text>
-          <Text className="text-blue-400 font-extrabold text-sm">{activePercent}% Active</Text>
+          <Text className="text-slate-300 text-xs font-medium uppercase tracking-wider">Active Client Ratio</Text>
+          <Text className="text-blue-400 font-semibold text-sm">{activePercent}% Active</Text>
         </View>
         {/* Custom Progress Bar */}
         <View className="w-full h-3 bg-slate-950 rounded-full overflow-hidden mb-2 border border-slate-800">
@@ -204,28 +205,28 @@ export default function DashboardScreen() {
       <View className="bg-slate-900 border border-slate-850 p-5 rounded-3xl mb-6">
         <View className="flex-row items-center mb-4 border-b border-slate-800/80 pb-3">
           <Activity size={18} className="text-blue-400 mr-2" />
-          <Text className="text-base font-extrabold text-white">Daily Operations</Text>
+          <Text className="text-base font-semibold text-white">Daily Operations</Text>
         </View>
         <View className="flex-row justify-between">
           <View className="items-center flex-1 py-1">
             <UserCheck size={20} className="text-emerald-400 mb-2" />
-            <Text className="text-lg font-bold text-white">{stats?.todaysPresent || 0}</Text>
-            <Text className="text-slate-400 text-[9px] text-center font-bold uppercase tracking-wider mt-0.5">Present</Text>
+            <Text className="text-lg font-medium text-white">{stats?.todaysPresent || 0}</Text>
+            <Text className="text-slate-400 text-[9px] text-center font-medium uppercase tracking-wider mt-0.5">Present</Text>
           </View>
           <View className="items-center flex-1 py-1">
             <UserX size={20} className="text-rose-400 mb-2" />
-            <Text className="text-lg font-bold text-white">{stats?.todaysAbsent || 0}</Text>
-            <Text className="text-slate-400 text-[9px] text-center font-bold uppercase tracking-wider mt-0.5">Absent</Text>
+            <Text className="text-lg font-medium text-white">{stats?.todaysAbsent || 0}</Text>
+            <Text className="text-slate-400 text-[9px] text-center font-medium uppercase tracking-wider mt-0.5">Absent</Text>
           </View>
           <View className="items-center flex-1 py-1">
             <Users size={20} className="text-blue-400 mb-2" />
-            <Text className="text-lg font-bold text-white">{stats?.totalTrainers || 0}</Text>
-            <Text className="text-slate-400 text-[9px] text-center font-bold uppercase tracking-wider mt-0.5">Trainers</Text>
+            <Text className="text-lg font-medium text-white">{stats?.totalTrainers || 0}</Text>
+            <Text className="text-slate-400 text-[9px] text-center font-medium uppercase tracking-wider mt-0.5">Trainers</Text>
           </View>
           <View className="items-center flex-1 py-1">
             <Clock size={20} className="text-amber-400 mb-2" />
-            <Text className="text-lg font-bold text-white">0</Text>
-            <Text className="text-slate-400 text-[9px] text-center font-bold uppercase tracking-wider mt-0.5">Follows</Text>
+            <Text className="text-lg font-medium text-white">0</Text>
+            <Text className="text-slate-400 text-[9px] text-center font-medium uppercase tracking-wider mt-0.5">Follows</Text>
           </View>
         </View>
       </View>
@@ -236,7 +237,7 @@ export default function DashboardScreen() {
         <View className="w-[48%] bg-slate-900 border border-slate-850 p-4 rounded-3xl justify-between">
           <View className="border-b border-slate-800 pb-2 mb-3 flex-row items-center">
             <Wallet size={15} className="text-emerald-400 mr-1.5" />
-            <Text className="text-xs font-bold text-white">Financials</Text>
+            <Text className="text-xs font-medium text-white">Financials</Text>
           </View>
           <View className="space-y-3">
             <TouchableOpacity
@@ -246,9 +247,9 @@ export default function DashboardScreen() {
             >
               <View className="flex-row items-center">
                 <AlertCircle size={12} className="text-rose-500 mr-1.5" />
-                <Text className="text-slate-400 text-[9px] font-bold uppercase">Overdue</Text>
+                <Text className="text-slate-400 text-[9px] font-medium uppercase">Overdue</Text>
               </View>
-              <Text className="text-white font-extrabold text-xs">{stats?.totalOverdue || 0}</Text>
+              <Text className="text-white font-semibold text-xs">{stats?.totalOverdue || 0}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -258,9 +259,9 @@ export default function DashboardScreen() {
             >
               <View className="flex-row items-center">
                 <Calendar size={12} className="text-blue-500 mr-1.5" />
-                <Text className="text-slate-400 text-[9px] font-bold uppercase">Today Dues</Text>
+                <Text className="text-slate-400 text-[9px] font-medium uppercase">Today Dues</Text>
               </View>
-              <Text className="text-white font-extrabold text-xs">{stats?.todaysDues || 0}</Text>
+              <Text className="text-white font-semibold text-xs">{stats?.todaysDues || 0}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -269,24 +270,24 @@ export default function DashboardScreen() {
         <View className="w-[48%] bg-slate-900 border border-slate-850 p-4 rounded-3xl">
           <View className="border-b border-slate-800 pb-2 mb-3 flex-row items-center">
             <Users size={15} className="text-violet-400 mr-1.5" />
-            <Text className="text-xs font-bold text-white">Statuses</Text>
+            <Text className="text-xs font-medium text-white">Statuses</Text>
           </View>
           <View className="flex-row flex-wrap justify-between">
             <View className="w-[47%] bg-slate-850 p-2 rounded-lg items-center mb-2 border border-slate-800/30">
-              <Text className="text-slate-300 font-black text-xs">{stats?.inactiveClients || 0}</Text>
-              <Text className="text-[8px] text-slate-500 font-bold uppercase mt-0.5">Inactive</Text>
+              <Text className="text-slate-300 font-bold text-xs">{stats?.inactiveClients || 0}</Text>
+              <Text className="text-[8px] text-slate-500 font-medium uppercase mt-0.5">Inactive</Text>
             </View>
             <View className="w-[47%] bg-emerald-500/10 p-2 rounded-lg items-center mb-2 border border-emerald-500/20">
-              <Text className="text-emerald-400 font-black text-xs">{stats?.renewedThisMonth || 0}</Text>
-              <Text className="text-[8px] text-emerald-500 font-bold uppercase mt-0.5">Renewed</Text>
+              <Text className="text-emerald-400 font-bold text-xs">{stats?.renewedThisMonth || 0}</Text>
+              <Text className="text-[8px] text-emerald-500 font-medium uppercase mt-0.5">Renewed</Text>
             </View>
             <View className="w-[47%] bg-rose-500/10 p-2 rounded-lg items-center border border-rose-500/20">
-              <Text className="text-rose-400 font-black text-xs">{stats?.noMembership || 0}</Text>
-              <Text className="text-[8px] text-rose-500 font-bold uppercase mt-0.5">No Plan</Text>
+              <Text className="text-rose-400 font-bold text-xs">{stats?.noMembership || 0}</Text>
+              <Text className="text-[8px] text-rose-500 font-medium uppercase mt-0.5">No Plan</Text>
             </View>
             <View className="w-[47%] bg-amber-500/10 p-2 rounded-lg items-center border border-amber-500/20">
-              <Text className="text-amber-400 font-black text-xs">{stats?.pendingClients || 0}</Text>
-              <Text className="text-[8px] text-amber-500 font-bold uppercase mt-0.5">Pending</Text>
+              <Text className="text-amber-400 font-bold text-xs">{stats?.pendingClients || 0}</Text>
+              <Text className="text-[8px] text-amber-500 font-medium uppercase mt-0.5">Pending</Text>
             </View>
           </View>
         </View>
@@ -297,10 +298,10 @@ export default function DashboardScreen() {
         <View className="flex-row items-center justify-between mb-4 border-b border-slate-800 pb-3">
           <View className="flex-row items-center">
             <Clock size={18} className="text-rose-500 mr-2" />
-            <Text className="text-base font-extrabold text-white">Expiring Soon</Text>
+            <Text className="text-base font-semibold text-white">Expiring Soon</Text>
           </View>
           <View className="bg-rose-500/20 border border-rose-500/30 px-3 py-0.5 rounded-full">
-            <Text className="text-rose-400 text-[10px] font-black">
+            <Text className="text-rose-400 text-[10px] font-bold">
               {(stats?.membershipExpiring.today || 0) + (stats?.membershipExpiring.days1to3 || 0)} Immediate
             </Text>
           </View>
@@ -313,7 +314,7 @@ export default function DashboardScreen() {
               <View className="h-2 w-2 rounded-full bg-rose-500 mr-2.5 shadow-md shadow-rose-500" />
               <Text className="text-slate-300 text-sm font-semibold">Expiring Today</Text>
             </View>
-            <Text className="text-white font-extrabold text-sm">{stats?.membershipExpiring.today || 0}</Text>
+            <Text className="text-white font-semibold text-sm">{stats?.membershipExpiring.today || 0}</Text>
           </View>
 
           {/* 1-3 Days */}
@@ -322,7 +323,7 @@ export default function DashboardScreen() {
               <View className="h-2 w-2 rounded-full bg-orange-500 mr-2.5 shadow-md shadow-orange-500" />
               <Text className="text-slate-300 text-sm font-semibold">1-3 Days</Text>
             </View>
-            <Text className="text-white font-extrabold text-sm">{stats?.membershipExpiring.days1to3 || 0}</Text>
+            <Text className="text-white font-semibold text-sm">{stats?.membershipExpiring.days1to3 || 0}</Text>
           </View>
 
           {/* 4-8 Days */}
@@ -331,7 +332,7 @@ export default function DashboardScreen() {
               <View className="h-2 w-2 rounded-full bg-yellow-500 mr-2.5" />
               <Text className="text-slate-300 text-sm font-semibold">4-8 Days</Text>
             </View>
-            <Text className="text-white font-extrabold text-sm">{stats?.membershipExpiring.days4to8 || 0}</Text>
+            <Text className="text-white font-semibold text-sm">{stats?.membershipExpiring.days4to8 || 0}</Text>
           </View>
 
           {/* 9-15 Days */}
@@ -340,7 +341,7 @@ export default function DashboardScreen() {
               <View className="h-2 w-2 rounded-full bg-blue-550 mr-2.5" />
               <Text className="text-slate-300 text-sm font-semibold">9-15 Days</Text>
             </View>
-            <Text className="text-white font-extrabold text-sm">{stats?.membershipExpiring.days9to15 || 0}</Text>
+            <Text className="text-white font-semibold text-sm">{stats?.membershipExpiring.days9to15 || 0}</Text>
           </View>
 
           <View className="h-px bg-slate-800 my-1.5" />
@@ -351,7 +352,7 @@ export default function DashboardScreen() {
               <View className="h-2 w-2 rounded-full bg-slate-550 mr-2.5" />
               <Text className="text-slate-300 text-sm font-semibold">This Month</Text>
             </View>
-            <Text className="text-white font-extrabold text-sm">{stats?.membershipExpiring.expiringThisMonth || 0}</Text>
+            <Text className="text-white font-semibold text-sm">{stats?.membershipExpiring.expiringThisMonth || 0}</Text>
           </View>
 
           {/* Expired < 30 days */}
@@ -360,7 +361,7 @@ export default function DashboardScreen() {
               <View className="h-2 w-2 rounded-full bg-red-900 mr-2.5 border border-red-800" />
               <Text className="text-slate-400 text-sm font-semibold">Expired (&lt;30d)</Text>
             </View>
-            <Text className="text-rose-400 font-extrabold text-sm">{stats?.membershipExpiring.expiredUnder30Days || 0}</Text>
+            <Text className="text-rose-400 font-semibold text-sm">{stats?.membershipExpiring.expiredUnder30Days || 0}</Text>
           </View>
         </View>
       </View>

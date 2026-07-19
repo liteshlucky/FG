@@ -21,7 +21,7 @@ export default function MembersScreen() {
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  
+
   // Search & Filter States
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -124,7 +124,7 @@ export default function MembersScreen() {
     const end = new Date(dateString).getTime();
     const now = new Date().getTime();
     const diffDays = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays > 0) {
       return { text: `${diffDays} days left`, isGreen: true };
     } else if (diffDays === 0) {
@@ -152,7 +152,7 @@ export default function MembersScreen() {
   return (
     <View className="flex-1 bg-slate-950">
       {/* Top Header Row */}
-      <View className="px-4 pt-4 pb-2 flex-row justify-between items-center">
+      <View className="px-4 pb-2 flex-row justify-between items-center" style={{ paddingTop: 80 }}>
         <View className="flex-row items-baseline">
           <Text className="text-xl font-semibold text-slate-100 tracking-tight">Members Directory</Text>
           <Text className="text-xs font-normal text-slate-400 ml-1.5">({totalCount})</Text>
@@ -162,10 +162,9 @@ export default function MembersScreen() {
       {/* Search Bar & Dropdown Filter Row */}
       <View className="px-4 py-1.5 space-y-2">
         {/* Search Input */}
-        <View 
-          className={`flex-row items-center bg-slate-900 border rounded-2xl px-3.5 py-2.5 transition-all ${
-            searchFocused ? 'border-blue-500/80 shadow-sm' : 'border-slate-800'
-          }`}
+        <View
+          className={`flex-row items-center bg-slate-900 border rounded-2xl px-3.5 py-2.5 transition-all ${searchFocused ? 'border-blue-500/80 shadow-sm' : 'border-slate-800'
+            }`}
         >
           <Search size={15} color={searchFocused ? "#3b82f6" : "#64748b"} className="mr-2.5" />
           <TextInput
@@ -235,7 +234,7 @@ export default function MembersScreen() {
           renderItem={({ item }) => {
             const daysInfo = getDaysLeft(item.membershipEndDate);
             const statusStyle = getStatusStyles(item.status);
-            
+
             return (
               <TouchableOpacity
                 onPress={() => router.push({ pathname: '/member-detail', params: { id: item._id } })}
@@ -336,11 +335,10 @@ export default function MembersScreen() {
                     setStatusPickerVisible(false);
                   }}
                   style={{ outlineStyle: 'none' } as any}
-                  className={`p-3.5 rounded-2xl border flex-row items-center justify-between ${
-                    statusFilter === opt.value
+                  className={`p-3.5 rounded-2xl border flex-row items-center justify-between ${statusFilter === opt.value
                       ? 'bg-blue-600/20 border-blue-500/50'
                       : 'bg-slate-950/60 border-slate-800'
-                  }`}
+                    }`}
                 >
                   <Text className={`text-sm font-medium ${statusFilter === opt.value ? 'text-blue-400 font-semibold' : 'text-slate-200'}`}>
                     {opt.label}
@@ -388,11 +386,10 @@ export default function MembersScreen() {
                     setPaymentPickerVisible(false);
                   }}
                   style={{ outlineStyle: 'none' } as any}
-                  className={`p-3.5 rounded-2xl border flex-row items-center justify-between ${
-                    paymentFilter === opt.value
+                  className={`p-3.5 rounded-2xl border flex-row items-center justify-between ${paymentFilter === opt.value
                       ? 'bg-emerald-600/20 border-emerald-500/50'
                       : 'bg-slate-950/60 border-slate-800'
-                  }`}
+                    }`}
                 >
                   <Text className={`text-sm font-medium ${paymentFilter === opt.value ? 'text-emerald-400 font-semibold' : 'text-slate-200'}`}>
                     {opt.label}

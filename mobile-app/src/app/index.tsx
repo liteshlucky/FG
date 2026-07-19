@@ -48,7 +48,7 @@ export default function LoginScreen() {
               style={{ width: 72, height: 72 }}
               resizeMode="contain"
             />
-            <Text className="text-3xl font-black text-white tracking-tight text-center mt-3">
+            <Text className="text-3xl font-bold text-white tracking-tight text-center mt-3">
               Fitness <Text className="text-rose-500">Garage</Text>
             </Text>
             <Text className="text-xs text-slate-400 text-center mt-2 font-medium tracking-wide">
@@ -66,7 +66,7 @@ export default function LoginScreen() {
 
             {/* Email Input */}
             <View className="space-y-2">
-              <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider pl-1">Email Address</Text>
+              <Text className="text-xs font-medium text-slate-400 uppercase tracking-wider pl-1">Email Address</Text>
               <View
                 className={`flex-row items-center bg-slate-950/60 rounded-2xl border px-2 py-3 transition-colors ${emailFocused ? 'border-blue-500 shadow-lg shadow-blue-500/10' : 'border-slate-800'
                   }`}
@@ -89,7 +89,7 @@ export default function LoginScreen() {
 
             {/* Password Input */}
             <View className="space-y-2">
-              <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider pl-1">Password</Text>
+              <Text className="text-xs font-medium text-slate-400 uppercase tracking-wider pl-1">Password</Text>
               <View
                 className={`flex-row items-center bg-slate-950/60 rounded-2xl border px-4 py-3 transition-colors ${passwordFocused ? 'border-blue-500 shadow-lg shadow-blue-500/10' : 'border-slate-800'
                   }`}
@@ -127,7 +127,7 @@ export default function LoginScreen() {
               {loading ? (
                 <ActivityIndicator size="small" color="#ffffff" />
               ) : (
-                <Text className="text-white font-extrabold text-base tracking-wide">Sign In to Dashboard</Text>
+                <Text className="text-white font-semibold text-base tracking-wide">Sign In to Dashboard</Text>
               )}
             </TouchableOpacity>
           </View>

@@ -4,6 +4,7 @@ import { LayoutDashboard, Users, CreditCard, Settings, Bell, X, CheckCheck, Aler
 import { useAuth } from '../../context/AuthContext';
 import { Alert, TouchableOpacity, View, Image, Text, Modal, ScrollView, Animated, Dimensions, LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -200,13 +201,19 @@ export default function TabsLayout() {
       <Tabs
         tabBar={(props) => <CustomTabBar {...props} />}
         screenOptions={{
+          headerTransparent: true,
           header: ({ route, options, navigation }) => {
             const title = options.title !== undefined ? options.title : route.name;
-            
+
             return (
-              <View className="pt-12 pb-2 px-4 bg-slate-950">
-                <View className="w-full bg-[#151c2c] rounded-[24px] h-16 flex-row justify-between items-center px-4 shadow-xl border border-white/5">
-                  
+              <LinearGradient
+                colors={['rgba(2,6,23,1)', 'rgba(2,6,23,0.95)', 'rgba(2,6,23,0.8)', 'rgba(2,6,23,0)']}
+                locations={[0, 0.4, 0.7, 1]}
+                className="pt-14 pb-4 px-5"
+                style={{ pointerEvents: 'box-none' }}
+              >
+                <View className="bg-[#151c2c] rounded-[24px] h-16 flex-row justify-between items-center mt-4 mx-3 px-4 shadow-xl border border-white/5">
+
                   {/* Left: Logo & Title */}
                   <View className="flex-row items-center space-x-3">
                     <Image
@@ -214,7 +221,7 @@ export default function TabsLayout() {
                       style={{ width: 36, height: 36 }}
                       resizeMode="contain"
                     />
-                    <Text className="text-white font-black text-xl tracking-tight">{title}</Text>
+                    <Text className="text-white font-bold text-xl tracking-tight">{title}</Text>
                   </View>
 
                   {/* Right: Actions */}
@@ -226,7 +233,7 @@ export default function TabsLayout() {
                     >
                       <Settings size={18} color="#cbd5e1" />
                     </TouchableOpacity>
-                    
+
                     <TouchableOpacity
                       onPress={() => setNotifModalVisible(true)}
                       style={{ outlineStyle: 'none' } as any}
@@ -235,13 +242,13 @@ export default function TabsLayout() {
                       <Bell size={18} color="#cbd5e1" />
                       {unreadCount > 0 ? (
                         <View className="absolute top-0 right-0 h-3.5 w-3.5 bg-[#ff6000] rounded-full items-center justify-center border-[1.5px] border-[#151c2c]">
-                          <Text className="text-[8px] font-black text-white">{unreadCount}</Text>
+                          <Text className="text-[8px] font-bold text-white">{unreadCount}</Text>
                         </View>
                       ) : null}
                     </TouchableOpacity>
                   </View>
                 </View>
-              </View>
+              </LinearGradient>
             );
           },
         }}
@@ -296,10 +303,10 @@ export default function TabsLayout() {
             <View className="flex-row items-center justify-between border-b border-slate-800 pb-3 mb-1">
               <View className="flex-row items-center space-x-2">
                 <Bell size={18} color="#3b82f6" />
-                <Text className="text-white font-bold text-base">Notifications</Text>
+                <Text className="text-white font-medium text-base">Notifications</Text>
                 {unreadCount > 0 ? (
                   <View className="bg-rose-500/20 px-2 py-0.5 rounded-full border border-rose-500/40">
-                    <Text className="text-rose-400 text-[10px] font-bold">{unreadCount} new</Text>
+                    <Text className="text-rose-400 text-[10px] font-medium">{unreadCount} new</Text>
                   </View>
                 ) : null}
               </View>
@@ -341,7 +348,7 @@ export default function TabsLayout() {
 
                     <View className="flex-1">
                       <View className="flex-row justify-between items-center mb-0.5">
-                        <Text className={`text-xs font-bold ${item.color}`}>{item.title}</Text>
+                        <Text className={`text-xs font-medium ${item.color}`}>{item.title}</Text>
                         <Text className="text-slate-500 text-[10px] font-normal">{item.time}</Text>
                       </View>
                       <Text className="text-slate-300 text-xs font-normal leading-relaxed">{item.desc}</Text>

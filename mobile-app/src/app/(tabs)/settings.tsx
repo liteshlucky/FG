@@ -18,14 +18,14 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-slate-950 px-6 py-8 justify-between">
+    <View className="flex-1 bg-slate-950 px-6 justify-between" style={{ paddingTop: 140, paddingBottom: 32 }}>
       <View className="space-y-6">
         {/* User Card */}
         <View className="bg-slate-900 border border-slate-800 p-6 rounded-2xl items-center mb-6">
           <View className="h-20 w-20 rounded-full bg-blue-600/10 items-center justify-center mb-4 border border-blue-500/20">
             <User size={40} className="text-blue-500" />
           </View>
-          <Text className="text-xl font-bold text-white">{user?.name || 'Admin User'}</Text>
+          <Text className="text-xl font-medium text-white">{user?.name || 'Admin User'}</Text>
           <Text className="text-slate-400 text-sm mt-1">Gym Administrator</Text>
         </View>
 
@@ -44,7 +44,7 @@ export default function SettingsScreen() {
               <Shield size={16} className="text-slate-400 mr-3" />
               <Text className="text-slate-300 text-sm">Role Privilege</Text>
             </View>
-            <Text className="text-blue-400 text-sm font-bold uppercase">Super Admin</Text>
+            <Text className="text-blue-400 text-sm font-medium uppercase">Super Admin</Text>
           </View>
         </View>
       </View>
@@ -55,7 +55,7 @@ export default function SettingsScreen() {
         className="w-full bg-rose-500/10 border border-rose-500/20 active:bg-rose-500/20 rounded-xl py-4 items-center justify-center flex-row space-x-2 mb-6"
       >
         <LogOut size={18} className="text-rose-500 mr-2" />
-        <Text className="text-rose-500 font-bold text-base">Sign Out</Text>
+        <Text className="text-rose-500 font-medium text-base">Sign Out</Text>
       </TouchableOpacity>
     </View>
   );
