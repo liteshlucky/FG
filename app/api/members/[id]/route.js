@@ -40,6 +40,15 @@ export async function GET(request, { params }) {
             }
         }
 
+        // Auto-update status to Expired if membershipEndDate has passed
+        if (memberObj.membershipEndDate && new Date(memberObj.membershipEndDate).getTime() < new Date().getTime()) {
+            memberObj.status = 'Expired';
+            // Persist status change to database if currently active
+            if (member.status !== 'Expired') {
+                Member.updateOne({ _id: member._id }, { status: 'Expired' }).catch(err => console.error('Error updating expired status:', err));
+            }
+        }
+
         return NextResponse.json({ success: true, data: memberObj });
     } catch (error) {
         return NextResponse.json({ success: false, error: error.message }, { status: 400 });

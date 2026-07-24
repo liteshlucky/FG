@@ -260,13 +260,18 @@ async function syncToListView(member) {
             await member.populate('planId');
         }
 
+        let statusToSync = member.status || 'Active';
+        if (member.membershipEndDate && new Date(member.membershipEndDate).getTime() < new Date().getTime()) {
+            statusToSync = 'Expired';
+        }
+
         const listViewData = {
             _id: member._id,
             memberId: member.memberId,
             name: member.name,
             email: member.email,
             phone: member.phone,
-            status: member.status,
+            status: statusToSync,
             paymentStatus: member.paymentStatus,
             ptPaymentStatus: member.ptPaymentStatus,
             planName: member.planId?.name || 'No Plan',
@@ -277,7 +282,8 @@ async function syncToListView(member) {
             joinDate: member.joinDate,
             profilePicture: member.profilePicture,
             ptPlanId: member.ptPlanId,
-            discountId: member.discountId
+            discountId: member.discountId,
+            trainerId: member.trainerId
         };
 
         await MemberListView.findByIdAndUpdate(

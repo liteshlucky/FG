@@ -41,6 +41,8 @@ export async function POST(req) {
                 id: user._id.toString(),
                 name: user.name,
                 email: user.email,
+                role: user.role || 'admin',
+                trainerId: user.trainerId ? user.trainerId.toString() : null,
                 sub: user._id.toString(),
             },
             secret: process.env.NEXTAUTH_SECRET,
@@ -53,6 +55,8 @@ export async function POST(req) {
                 id: user._id.toString(),
                 name: user.name,
                 email: user.email,
+                role: user.role || 'admin',
+                trainerId: user.trainerId ? user.trainerId.toString() : null,
             },
             token,
         });

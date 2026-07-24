@@ -41,6 +41,11 @@ export async function GET(request) {
             if (parsedStartDate && parsedEndDate) {
                 paymentQuery.paymentDate = { $gte: parsedStartDate, $lte: parsedEndDate };
             }
+            if (user.role === 'trainer' && user.trainerId) {
+                const myMembers = await Member.find({ trainerId: user.trainerId }).select('_id').lean();
+                const myMemberIds = myMembers.map(m => m._id);
+                paymentQuery.memberId = { $in: myMemberIds };
+            }
             memberPayments = await Payment.find(paymentQuery).populate('memberId', 'name').lean();
         }
 
@@ -51,19 +56,25 @@ export async function GET(request) {
             if (parsedStartDate && parsedEndDate) {
                 trainerQuery.paymentDate = { $gte: parsedStartDate, $lte: parsedEndDate };
             }
+            if (user.role === 'trainer' && user.trainerId) {
+                trainerQuery.trainerId = user.trainerId;
+            }
             trainerPayments = await TrainerPayment.find(trainerQuery).populate('trainerId', 'name').lean();
         }
 
         // Fetch Custom Transactions (Income/Expense)
         let transactions = [];
-        const transactionQuery = {};
-        if (parsedStartDate && parsedEndDate) {
-            transactionQuery.date = { $gte: parsedStartDate, $lte: parsedEndDate };
+        // Trainers do not see generic transactions
+        if (user.role !== 'trainer') {
+            const transactionQuery = {};
+            if (parsedStartDate && parsedEndDate) {
+                transactionQuery.date = { $gte: parsedStartDate, $lte: parsedEndDate };
+            }
+            if (type) {
+                transactionQuery.type = type;
+            }
+            transactions = await Transaction.find(transactionQuery).lean();
         }
-        if (type) {
-            transactionQuery.type = type;
-        }
-        transactions = await Transaction.find(transactionQuery).lean();
 
         // Normalize and Merge Data
         const allRecords = [

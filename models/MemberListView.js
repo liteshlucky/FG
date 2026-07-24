@@ -76,6 +76,10 @@ const MemberListViewSchema = new mongoose.Schema({
     discountId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Discount'
+    },
+    trainerId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Trainer'
     }
 }, {
     timestamps: true,
