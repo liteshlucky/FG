@@ -4,7 +4,7 @@ import dbConnect from '@/lib/db';
 import User from '@/models/User';
 import bcrypt from 'bcryptjs';
 
-const handler = NextAuth({
+export const authOptions = {
     providers: [
         CredentialsProvider({
             name: 'Credentials',
@@ -27,7 +27,8 @@ const handler = NextAuth({
                         await User.create({
                             email: 'admin@fitapp.com',
                             password: hashedPassword,
-                            name: 'Admin'
+                            name: 'Admin',
+                            role: 'admin'
                         });
                         console.log("Default admin created");
                     }
@@ -39,7 +40,13 @@ const handler = NextAuth({
                         const isValid = bcrypt.compareSync(credentials.password, user.password);
                         console.log("Password valid:", isValid);
                         if (isValid) {
-                            return { id: user._id, name: user.name, email: user.email };
+                            return {
+                                id: user._id.toString(),
+                                name: user.name,
+                                email: user.email,
+                                role: user.role || 'admin',
+                                trainerId: user.trainerId ? user.trainerId.toString() : null
+                            };
                         }
                     }
 
@@ -54,10 +61,31 @@ const handler = NextAuth({
     session: {
         strategy: 'jwt',
     },
+    callbacks: {
+        async jwt({ token, user }) {
+            if (user) {
+                token.id = user.id;
+                token.role = user.role;
+                token.trainerId = user.trainerId;
+            }
+            return token;
+        },
+        async session({ session, token }) {
+            if (token) {
+                session.user.id = token.id;
+                session.user.role = token.role;
+                session.user.trainerId = token.trainerId;
+            }
+            return session;
+        }
+    },
     pages: {
         signIn: '/', // Custom sign-in page (landing page)
     },
     secret: process.env.NEXTAUTH_SECRET,
-});
+};
+
+const handler = NextAuth(authOptions);
 
 export { handler as GET, handler as POST };
+

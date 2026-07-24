@@ -11,6 +11,7 @@ import {
 import { useRouter, useFocusEffect } from 'expo-router';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as Location from 'expo-location';
 
 const { width, height } = Dimensions.get('window');
 
@@ -47,6 +48,10 @@ export default function DashboardScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [stats, setStats] = useState<DashboardStats | null>(null);
 
+  // Attendance state
+  const [attendance, setAttendance] = useState<any>(null);
+  const [attendanceLoading, setAttendanceLoading] = useState(false);
+
   const fetchStats = async () => {
     try {
       const res = await apiService.getDashboardStats();
@@ -61,15 +66,53 @@ export default function DashboardScreen() {
     }
   };
 
+  const fetchAttendance = async () => {
+    if (user?.role === 'trainer') {
+      try {
+        const res = await apiService.getAttendance();
+        if (res.success) setAttendance(res.data);
+      } catch (e) {
+        console.error('Failed to load attendance:', e);
+      }
+    }
+  };
+
+  const handleAttendance = async (action: 'check-in' | 'check-out') => {
+    setAttendanceLoading(true);
+    try {
+      let locationData = null;
+      // Request location permission
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        locationData = await Location.getCurrentPositionAsync({});
+      }
+      
+      const res = await apiService.markAttendance(action, locationData);
+      if (res.success) {
+        setAttendance(res.data);
+        alert(res.message);
+      } else {
+        alert(res.error || 'Failed to mark attendance');
+      }
+    } catch (error) {
+      console.error('Error marking attendance:', error);
+      alert('Error marking attendance. Please check permissions.');
+    } finally {
+      setAttendanceLoading(false);
+    }
+  };
+
   useFocusEffect(
     useCallback(() => {
       fetchStats();
-    }, [])
+      fetchAttendance();
+    }, [user?.role])
   );
 
   const onRefresh = () => {
     setRefreshing(true);
     fetchStats();
+    fetchAttendance();
   };
 
   if (loading && !stats) {
@@ -166,6 +209,78 @@ export default function DashboardScreen() {
             <Bell size={20} className="text-white" />
           </TouchableOpacity>
         </View>
+
+        {/* Trainer Attendance Card */}
+        {user?.role === 'trainer' && (
+          <View className="mb-6 bg-white/5 border border-white/10 p-5 rounded-[28px] overflow-hidden">
+            <View className="flex-row justify-between items-center mb-3">
+              <Text className="text-white font-semibold text-base">Today's Attendance</Text>
+              {attendance?.checkIn && attendance?.checkOut ? (
+                <View className="bg-emerald-500/20 px-3 py-1 rounded-full border border-emerald-500/30">
+                  <Text className="text-emerald-400 text-xs font-bold">Completed</Text>
+                </View>
+              ) : attendance?.checkIn ? (
+                <View className="bg-amber-500/20 px-3 py-1 rounded-full border border-amber-500/30">
+                  <Text className="text-amber-400 text-xs font-bold">Checked In</Text>
+                </View>
+              ) : null}
+            </View>
+            
+            <View className="flex-row items-center justify-between">
+              {attendance?.checkIn ? (
+                <View className="flex-1 mr-2">
+                  <Text className="text-slate-400 text-[10px] uppercase font-bold tracking-wider mb-1">Check In Time</Text>
+                  <Text className="text-white font-medium text-sm">
+                    {new Date(attendance.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </Text>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => handleAttendance('check-in')}
+                  disabled={attendanceLoading}
+                  className="flex-1 mr-2 bg-blue-500/20 py-3 rounded-xl border border-blue-500/40 items-center justify-center flex-row"
+                >
+                  {attendanceLoading ? (
+                     <ActivityIndicator size="small" color="#60a5fa" />
+                  ) : (
+                     <>
+                        <Clock size={16} className="text-blue-400 mr-2" />
+                        <Text className="text-blue-400 font-semibold text-sm">Check In</Text>
+                     </>
+                  )}
+                </TouchableOpacity>
+              )}
+
+              {attendance?.checkIn && !attendance?.checkOut ? (
+                <TouchableOpacity
+                  onPress={() => handleAttendance('check-out')}
+                  disabled={attendanceLoading}
+                  className="flex-1 ml-2 bg-rose-500/20 py-3 rounded-xl border border-rose-500/40 items-center justify-center flex-row"
+                >
+                  {attendanceLoading ? (
+                     <ActivityIndicator size="small" color="#fb7185" />
+                  ) : (
+                     <>
+                        <Clock size={16} className="text-rose-400 mr-2" />
+                        <Text className="text-rose-400 font-semibold text-sm">Check Out</Text>
+                     </>
+                  )}
+                </TouchableOpacity>
+              ) : attendance?.checkOut ? (
+                <View className="flex-1 ml-2">
+                  <Text className="text-slate-400 text-[10px] uppercase font-bold tracking-wider mb-1">Check Out Time</Text>
+                  <Text className="text-white font-medium text-sm">
+                    {new Date(attendance.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </Text>
+                </View>
+              ) : (
+                <View className="flex-1 ml-2 bg-white/5 py-3 rounded-xl border border-white/5 items-center justify-center">
+                  <Text className="text-slate-500 font-semibold text-sm">Check Out</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        )}
 
         {/* Hero Stats Grid */}
         <View className="flex-row flex-wrap justify-between mb-2">

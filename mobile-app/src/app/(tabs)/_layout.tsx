@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs, useRouter } from 'expo-router';
-import { LayoutDashboard, Users, CreditCard, Settings, Bell, X, CheckCheck, AlertCircle, Clock, TrendingUp, Plus } from 'lucide-react-native';
+import { LayoutDashboard, Users, CreditCard, Settings, Bell, X, CheckCheck, AlertCircle, Clock, TrendingUp, Plus, ClipboardList } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext';
 import { Alert, TouchableOpacity, View, Image, Text, Modal, ScrollView, Animated, Dimensions, LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -45,7 +45,13 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
     setDockWidth(event.nativeEvent.layout.width);
   };
 
-  const visibleRoutes = state.routes.filter((r: any) => r.name !== 'settings');
+  const { user } = useAuth();
+  const visibleRoutes = state.routes.filter((r: any) => {
+    const role = user?.role || 'admin'; // fallback for old sessions
+    if (r.name === 'settings') return false;
+    if (r.name === 'staff' && role !== 'admin' && role !== 'support') return false;
+    return true;
+  });
   const tabWidth = dockWidth / visibleRoutes.length;
 
   const sliderWidth = 100;
@@ -137,6 +143,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
             if (route.name === 'index') IconComponent = LayoutDashboard;
             if (route.name === 'members') IconComponent = Users;
             if (route.name === 'finance') IconComponent = CreditCard;
+            if (route.name === 'staff') IconComponent = ClipboardList;
 
             return (
               <TouchableOpacity
@@ -156,7 +163,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
 }
 
 export default function TabsLayout() {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const router = useRouter();
   const [notifModalVisible, setNotifModalVisible] = useState(false);
   const [unreadCount, setUnreadCount] = useState(3);
@@ -279,6 +286,13 @@ export default function TabsLayout() {
           options={{
             title: 'Settings',
             href: null,
+          }}
+        />
+        <Tabs.Screen
+          name="staff"
+          options={{
+            title: 'Staff',
+            href: (!user?.role || user?.role === 'admin' || user?.role === 'support') ? '/(tabs)/staff' : null,
           }}
         />
       </Tabs>

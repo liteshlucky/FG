@@ -207,7 +207,9 @@ export default function MemberDetailScreen() {
   const totalCost = (member.totalPlanPrice || 0) + (member.admissionFeeAmount || 0);
   const remainingDue = Math.max(0, totalCost - (member.totalPaid || 0));
   const daysInfo = getDaysLeft(member.membershipEndDate);
-  const statusStyle = getStatusStyles(member.status);
+  const isExpiredByDate = member.membershipEndDate && new Date(member.membershipEndDate).getTime() < new Date().getTime();
+  const effectiveStatus = isExpiredByDate ? 'Expired' : (member.status || 'Active');
+  const statusStyle = getStatusStyles(effectiveStatus);
 
   return (
     <ScrollView className="flex-1 bg-slate-950 px-4 py-4">
@@ -243,7 +245,7 @@ export default function MemberDetailScreen() {
         <View className="flex-row items-center space-x-2 mt-3">
           <View className={`px-3 py-0.5 rounded-full border ${statusStyle.container}`}>
             <Text className={`text-xs font-normal capitalize ${statusStyle.text}`}>
-              {member.status || 'Active'}
+              {effectiveStatus}
             </Text>
           </View>
 

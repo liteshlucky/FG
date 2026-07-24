@@ -6,6 +6,8 @@ interface User {
   id: string;
   name: string;
   email: string;
+  role?: string;
+  trainerId?: string | null;
 }
 
 interface AuthContextType {
