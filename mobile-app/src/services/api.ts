@@ -165,5 +165,56 @@ export const apiService = {
   async getDashboardStats() {
     const response = await api.get('/api/dashboard');
     return response.data;
+  },
+
+  // Attendance
+  async getAttendance() {
+    const response = await api.get('/api/mobile/attendance');
+    return response.data;
+  },
+
+  async markAttendance(action: 'check-in' | 'check-out', location?: any) {
+    const response = await api.post('/api/mobile/attendance', { action, location });
+    return response.data;
+  },
+
+  async getAllAttendance(userType: string = 'Trainer') {
+    const response = await api.get('/api/attendance', { params: { userType } });
+    return response.data;
+  },
+
+  async getAllTrainers() {
+    const response = await api.get('/api/trainers');
+    return response.data;
+  },
+
+  async getTrainerById(id: string) {
+    const response = await api.get(`/api/trainers/${id}`);
+    return response.data;
+  },
+
+  async getTrainerClients(id: string) {
+    const response = await api.get(`/api/trainers/${id}/clients`);
+    return response.data;
+  },
+
+  async getTrainerPtHistory(id: string) {
+    const response = await api.get(`/api/trainers/${id}/pt-history`);
+    return response.data;
+  },
+
+  async getTrainerPayments(id: string) {
+    const response = await api.get(`/api/trainers/${id}/payments`);
+    return response.data;
+  },
+
+  async getTrainerSalaryEstimate(id: string) {
+    const response = await api.get(`/api/trainers/${id}/salary`);
+    return response.data;
+  },
+
+  async getAttendanceHistory(userId: string, userType: string = 'Trainer') {
+    const response = await api.get('/api/attendance/history', { params: { userId, userType } });
+    return response.data;
   }
 };
