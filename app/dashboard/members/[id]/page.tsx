@@ -218,6 +218,9 @@ export default function MemberDetailPage() {
     if (loading) return <div className="p-4">Loading...</div>;
     if (!member) return <div className="p-4">Member not found</div>;
 
+    const isExpiredByDate = member.membershipEndDate && new Date(member.membershipEndDate).getTime() < new Date().getTime();
+    const effectiveStatus = isExpiredByDate ? 'Expired' : (member.status || 'Active');
+
     const membershipBalance = member.currentBalance ?? Math.max(
         0,
         (member.totalPlanPrice || 0) + (member.admissionFeeAmount || 0) - (member.totalPaid || 0)
@@ -353,11 +356,11 @@ export default function MemberDetailPage() {
                         </div>
                         <div>
                             <p className="text-sm text-slate-400">Status</p>
-                            <span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${member.status === 'Active' ? 'bg-green-100 text-green-800' :
-                                member.status === 'Expired' ? 'bg-red-100 text-red-800' :
+                            <span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${effectiveStatus === 'Active' ? 'bg-green-100 text-green-800' :
+                                effectiveStatus === 'Expired' ? 'bg-red-100 text-red-800' :
                                     'bg-yellow-100 text-yellow-800'
                                 }`}>
-                                {member.status}
+                                {effectiveStatus}
                             </span>
                         </div>
                     </div>
@@ -511,35 +514,40 @@ export default function MemberDetailPage() {
                         </div>
                         <div>
                             <p className="text-sm text-slate-400">
-                                {member.status === 'Expired' ? 'Expired On' : 'Membership End Date'}
+                                {effectiveStatus === 'Expired' ? 'Expired On' : 'Membership End Date'}
                             </p>
                             <p className="text-sm font-medium text-slate-100">
                                 {member.membershipEndDate ? formatDate(member.membershipEndDate) : 'Not set'}
                             </p>
                         </div>
-                        {member.membershipEndDate && member.status !== 'Expired' && (
+                        {member.membershipEndDate && (
                             <div>
                                 <p className="text-sm text-slate-400">Days Remaining</p>
-                                <p className={`text-sm font-semibold ${(() => {
+                                {(() => {
                                     const daysRemaining = Math.ceil((new Date(member.membershipEndDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
-                                    if (daysRemaining <= 7) return 'text-orange-500';
-                                    if (daysRemaining <= 30) return 'text-yellow-500';
-                                    return 'text-green-500';
-                                })()}`}>
-                                    {(() => {
-                                        const daysRemaining = Math.ceil((new Date(member.membershipEndDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
-                                        return `${daysRemaining} days`;
-                                    })()}
-                                </p>
+                                    if (daysRemaining < 0) {
+                                        return (
+                                            <p className="text-sm font-semibold text-rose-500">
+                                                Expired ({Math.abs(daysRemaining)} days ago)
+                                            </p>
+                                        );
+                                    }
+                                    const colorClass = daysRemaining <= 7 ? 'text-orange-500' : daysRemaining <= 30 ? 'text-yellow-500' : 'text-green-500';
+                                    return (
+                                        <p className={`text-sm font-semibold ${colorClass}`}>
+                                            {daysRemaining} days
+                                        </p>
+                                    );
+                                })()}
                             </div>
                         )}
                         <div>
                             <p className="text-sm text-slate-400">Membership Status</p>
-                            <span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${member.status === 'Active' ? 'bg-green-100 text-green-800' :
-                                member.status === 'Expired' ? 'bg-red-100 text-red-800' :
+                            <span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${effectiveStatus === 'Active' ? 'bg-green-100 text-green-800' :
+                                effectiveStatus === 'Expired' ? 'bg-red-100 text-red-800' :
                                     'bg-yellow-100 text-yellow-800'
                                 }`}>
-                                {member.status}
+                                {effectiveStatus}
                             </span>
                         </div>
                         <div>

@@ -5,11 +5,16 @@ import Transaction from '@/models/Transaction';
 import Member from '@/models/Member';
 import Trainer from '@/models/Trainer';
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/authHelper';
 
 
 export const dynamic = 'force-dynamic';
 export async function GET(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     const { searchParams } = new URL(request.url);
     const startDate = searchParams.get('startDate');
     const endDate = searchParams.get('endDate');
@@ -36,6 +41,11 @@ export async function GET(request) {
             if (parsedStartDate && parsedEndDate) {
                 paymentQuery.paymentDate = { $gte: parsedStartDate, $lte: parsedEndDate };
             }
+            if (user.role === 'trainer' && user.trainerId) {
+                const myMembers = await Member.find({ trainerId: user.trainerId }).select('_id').lean();
+                const myMemberIds = myMembers.map(m => m._id);
+                paymentQuery.memberId = { $in: myMemberIds };
+            }
             memberPayments = await Payment.find(paymentQuery).populate('memberId', 'name').lean();
         }
 
@@ -46,19 +56,25 @@ export async function GET(request) {
             if (parsedStartDate && parsedEndDate) {
                 trainerQuery.paymentDate = { $gte: parsedStartDate, $lte: parsedEndDate };
             }
+            if (user.role === 'trainer' && user.trainerId) {
+                trainerQuery.trainerId = user.trainerId;
+            }
             trainerPayments = await TrainerPayment.find(trainerQuery).populate('trainerId', 'name').lean();
         }
 
         // Fetch Custom Transactions (Income/Expense)
         let transactions = [];
-        const transactionQuery = {};
-        if (parsedStartDate && parsedEndDate) {
-            transactionQuery.date = { $gte: parsedStartDate, $lte: parsedEndDate };
+        // Trainers do not see generic transactions
+        if (user.role !== 'trainer') {
+            const transactionQuery = {};
+            if (parsedStartDate && parsedEndDate) {
+                transactionQuery.date = { $gte: parsedStartDate, $lte: parsedEndDate };
+            }
+            if (type) {
+                transactionQuery.type = type;
+            }
+            transactions = await Transaction.find(transactionQuery).lean();
         }
-        if (type) {
-            transactionQuery.type = type;
-        }
-        transactions = await Transaction.find(transactionQuery).lean();
 
         // Normalize and Merge Data
         const allRecords = [
@@ -97,7 +113,7 @@ export async function GET(request) {
         // Sort by date descending
         allRecords.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-        // Calculate Summary
+        // Calculate Summary across all matching records
         const summary = allRecords.reduce((acc, curr) => {
             if (curr.type === 'income') acc.totalIncome += curr.amount;
             if (curr.type === 'expense') acc.totalExpense += curr.amount;
@@ -106,7 +122,27 @@ export async function GET(request) {
 
         summary.netBalance = summary.totalIncome - summary.totalExpense;
 
-        return NextResponse.json({ success: true, data: { summary, records: allRecords } });
+        // Pagination (Default limit = 20)
+        const page = parseInt(searchParams.get('page') || '1', 10);
+        const limit = parseInt(searchParams.get('limit') || '20', 10);
+        const totalRecords = allRecords.length;
+        const startIndex = (page - 1) * limit;
+        const paginatedRecords = allRecords.slice(startIndex, startIndex + limit);
+        const hasMore = startIndex + limit < totalRecords;
+
+        return NextResponse.json({
+            success: true,
+            data: {
+                summary,
+                records: paginatedRecords,
+                pagination: {
+                    page,
+                    limit,
+                    totalRecords,
+                    hasMore
+                }
+            }
+        });
 
     } catch (error) {
         console.error('Finance API Error:', error);
@@ -121,6 +157,10 @@ export async function GET(request) {
 
 export async function POST(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const body = await request.json();
         const transaction = await Transaction.create(body);
@@ -132,6 +172,10 @@ export async function POST(request) {
 
 export async function DELETE(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const { searchParams } = new URL(request.url);
         const id = searchParams.get('id');

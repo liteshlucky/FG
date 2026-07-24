@@ -6,11 +6,16 @@ import PTplan from '@/models/PTplan';
 import Discount from '@/models/Discount';
 import Trainer from '@/models/Trainer';
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/authHelper';
 
 
 export const dynamic = 'force-dynamic';
 export async function GET(request, { params }) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     const { id } = await params;
     try {
         const isObjectId = /^[0-9a-fA-F]{24}$/.test(id);
@@ -35,6 +40,15 @@ export async function GET(request, { params }) {
             }
         }
 
+        // Auto-update status to Expired if membershipEndDate has passed
+        if (memberObj.membershipEndDate && new Date(memberObj.membershipEndDate).getTime() < new Date().getTime()) {
+            memberObj.status = 'Expired';
+            // Persist status change to database if currently active
+            if (member.status !== 'Expired') {
+                Member.updateOne({ _id: member._id }, { status: 'Expired' }).catch(err => console.error('Error updating expired status:', err));
+            }
+        }
+
         return NextResponse.json({ success: true, data: memberObj });
     } catch (error) {
         return NextResponse.json({ success: false, error: error.message }, { status: 400 });
@@ -43,6 +57,10 @@ export async function GET(request, { params }) {
 
 export async function PUT(request, { params }) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     const { id } = await params;
     try {
         const body = await request.json();
@@ -103,6 +121,10 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     const { id } = await params;
     try {
         const isObjectId = /^[0-9a-fA-F]{24}$/.test(id);

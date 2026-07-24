@@ -5,12 +5,16 @@ import Transaction from '@/models/Transaction';
 import Member from '@/models/Member';
 import Trainer from '@/models/Trainer';
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/authHelper';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
     await dbConnect();
-    
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const { searchParams } = new URL(request.url);
         const startDateParam = searchParams.get('startDate');
@@ -85,7 +89,8 @@ export async function GET(request) {
 
         // 2. Aggregate Revenue (Income)
         const revenueBreakdown = {};
-        const paymentModes = { cash: 0, upi: 0, card: 0, bank_transfer: 0, cheque: 0 };
+        const paymentModes = { cash: 0, upi: 0, card: 0 };
+        const paymentModeCounts = { cash: 0, upi: 0, card: 0 };
         let totalIncome = 0;
 
         const ptVsMembership = { 'PT': 0, 'Membership': 0, 'Other': 0 };
@@ -122,11 +127,20 @@ export async function GET(request) {
         memberPayments.forEach(p => {
             const amount = p.amount || 0;
             const category = p.paymentCategory || p.planType || 'Membership';
-            const mode = p.paymentMode || 'cash';
+            const rawMode = (p.paymentMode || 'cash').toLowerCase();
+            const mode = rawMode === 'online' ? 'upi' : rawMode;
             const type = (p.planType || '').toLowerCase();
 
             revenueBreakdown[category] = (revenueBreakdown[category] || 0) + amount;
-            paymentModes[mode] = (paymentModes[mode] || 0) + amount;
+            
+            if (['cash', 'upi', 'card'].includes(mode)) {
+                paymentModes[mode] = (paymentModes[mode] || 0) + amount;
+                paymentModeCounts[mode] = (paymentModeCounts[mode] || 0) + 1;
+            } else {
+                paymentModes['cash'] = (paymentModes['cash'] || 0) + amount;
+                paymentModeCounts['cash'] = (paymentModeCounts['cash'] || 0) + 1;
+            }
+
             totalIncome += amount;
 
             if (type === 'pt_plan' || type === 'ptplan' || category === 'PT Plan') {
@@ -217,10 +231,17 @@ export async function GET(request) {
         transactions.filter(t => t.type === 'income').forEach(t => {
             const amount = t.amount || 0;
             const category = t.category || 'General';
-            const mode = t.paymentMode || 'cash';
+            const rawMode = (t.paymentMode || 'cash').toLowerCase();
+            const mode = rawMode === 'online' ? 'upi' : rawMode;
 
             revenueBreakdown[category] = (revenueBreakdown[category] || 0) + amount;
-            paymentModes[mode] = (paymentModes[mode] || 0) + amount;
+            if (['cash', 'upi', 'card'].includes(mode)) {
+                paymentModes[mode] = (paymentModes[mode] || 0) + amount;
+                paymentModeCounts[mode] = (paymentModeCounts[mode] || 0) + 1;
+            } else {
+                paymentModes['cash'] = (paymentModes['cash'] || 0) + amount;
+                paymentModeCounts['cash'] = (paymentModeCounts['cash'] || 0) + 1;
+            }
             totalIncome += amount;
         });
 
@@ -373,7 +394,11 @@ export async function GET(request) {
                 ptVsMembership: ptVsMembershipData,
                 newVsRenewal: newVsRenewalData,
                 expenseBreakdown: expenseChartData,
-                paymentModes,
+                paymentModes: {
+                    cash: { amount: paymentModes.cash || 0, count: paymentModeCounts.cash || 0 },
+                    upi: { amount: paymentModes.upi || 0, count: paymentModeCounts.upi || 0 },
+                    card: { amount: paymentModes.card || 0, count: paymentModeCounts.card || 0 }
+                },
                 trend: trendChartData,
                 pendingDues: pendingDuesList,
                 trainerLeaderboard: Object.values(trainerStats).map(t => {

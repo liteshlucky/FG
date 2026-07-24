@@ -8,9 +8,14 @@ import Settings from '@/models/Settings';
 import Notification from '@/models/Notification';
 import { sendEmailAlert } from '@/lib/email';
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/lib/authHelper';
 
 export async function GET(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const { searchParams } = new URL(request.url);
         const page = parseInt(searchParams.get('page') || '1');
@@ -26,6 +31,11 @@ export async function GET(request) {
         // Build query conditions
         const query = {};
 
+        // Role-based access control
+        if (user.role === 'trainer' && user.trainerId) {
+            query.trainerId = user.trainerId;
+        }
+
         // Search filter
         if (search) {
             query.$or = [
@@ -38,8 +48,20 @@ export async function GET(request) {
 
         // Status filter
         if (status !== 'all') {
-            if (status === 'Expiring Soon') {
-                const now = new Date();
+            const now = new Date();
+            if (status === 'Active') {
+                query.status = 'Active';
+                query.$or = [
+                    { membershipEndDate: { $gte: now } },
+                    { membershipEndDate: { $exists: false } },
+                    { membershipEndDate: null }
+                ];
+            } else if (status === 'Expired') {
+                query.$or = [
+                    { status: 'Expired' },
+                    { membershipEndDate: { $lt: now } }
+                ];
+            } else if (status === 'Expiring Soon') {
                 const tenDaysFromNow = new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000);
                 query.membershipEndDate = { $gte: now, $lte: tenDaysFromNow };
                 query.status = 'Active';
@@ -130,7 +152,8 @@ export async function GET(request) {
         // Query MemberListView with aggregation for numeric sorting
         const members = await MemberListView.aggregate(pipeline);
 
-        // Apply runtime logic for missing dates (in-memory only)
+        // Apply runtime logic for missing dates and expired status
+        const now = new Date();
         const processedMembers = members.map(member => {
             if (member.planDuration) {
                 // Default start date to join date if missing
@@ -146,6 +169,12 @@ export async function GET(request) {
                     member.membershipEndDate = endDate;
                 }
             }
+
+            // Auto-check status expiry
+            if (member.membershipEndDate && new Date(member.membershipEndDate).getTime() < now.getTime()) {
+                member.status = 'Expired';
+            }
+
             return member;
         });
 
@@ -176,6 +205,10 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
     await dbConnect();
+    const user = await getAuthenticatedUser(request);
+    if (!user) {
+        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const body = await request.json();
 
