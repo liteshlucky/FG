@@ -59,6 +59,7 @@ export default function LoginPage() {
               <input
                 type="email"
                 required
+                autoComplete="username"
                 disabled={loading}
                 className="relative block w-full rounded-t-md border-0 bg-gray-700 py-3 px-3 text-white placeholder-gray-400 focus:z-10 focus:ring-2 focus:ring-blue-500 sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 placeholder="Email address"
@@ -70,6 +71,7 @@ export default function LoginPage() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 disabled={loading}
                 className="relative block w-full rounded-b-md border-0 bg-gray-700 py-3 px-3 text-white placeholder-gray-400 focus:z-10 focus:ring-2 focus:ring-blue-500 sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 placeholder="Password"
