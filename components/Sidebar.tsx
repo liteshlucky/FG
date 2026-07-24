@@ -68,6 +68,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         src="/logo.png"
                         alt="FitApp Logo"
                         fill
+                        sizes="(max-width: 768px) 100vw, 150px"
                         className="object-contain"
                         priority
                     />
