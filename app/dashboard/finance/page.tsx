@@ -5,9 +5,13 @@ import { DollarSign, Filter, Download, Search, Plus, TrendingUp, TrendingDown, T
 import TransactionModal from '@/components/TransactionModal';
 
 export default function FinancePage() {
-    const [transactions, setTransactions] = useState([]);
+    const [transactions, setTransactions] = useState<any[]>([]);
     const [summary, setSummary] = useState({ totalIncome: 0, totalExpense: 0, netBalance: 0 });
     const [loading, setLoading] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(false);
+    const [totalRecords, setTotalRecords] = useState(0);
     const [modalOpen, setModalOpen] = useState(false);
     const [filters, setFilters] = useState({
         search: '',
@@ -78,31 +82,65 @@ export default function FinancePage() {
 
     useEffect(() => {
         if (filters.startDate && filters.endDate) {
-            fetchFinanceData();
+            setPage(1);
+            fetchFinanceData(1, false);
         }
     }, [filters.startDate, filters.endDate, filters.type]);
 
-    const fetchFinanceData = async () => {
-        setLoading(true);
+    const fetchFinanceData = async (pageNum = 1, isAppending = false) => {
+        if (isAppending) {
+            setLoadingMore(true);
+        } else {
+            setLoading(true);
+        }
         try {
             const params = new URLSearchParams();
             if (filters.startDate) params.append('startDate', filters.startDate);
             if (filters.endDate) params.append('endDate', filters.endDate);
             if (filters.type) params.append('type', filters.type);
+            params.append('page', pageNum.toString());
+            params.append('limit', '20');
             params.append('_t', Date.now().toString());
 
             const res = await fetch(`/api/finance?${params.toString()}`, { cache: 'no-store' });
             const data = await res.json();
             if (data.success) {
-                setTransactions(data.data.records);
+                const newRecords = data.data.records || [];
+                if (isAppending) {
+                    setTransactions(prev => [...prev, ...newRecords]);
+                } else {
+                    setTransactions(newRecords);
+                }
                 setSummary(data.data.summary);
+                setHasMore(data.data.pagination?.hasMore || false);
+                setTotalRecords(data.data.pagination?.totalRecords || newRecords.length);
+                setPage(pageNum);
             }
         } catch (error) {
             console.error('Failed to fetch finance data', error);
         } finally {
             setLoading(false);
+            setLoadingMore(false);
         }
     };
+
+    const handleLoadMore = () => {
+        if (!loadingMore && hasMore) {
+            fetchFinanceData(page + 1, true);
+        }
+    };
+
+    useEffect(() => {
+        const handleScroll = () => {
+            if (loading || loadingMore || !hasMore) return;
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 300) {
+                handleLoadMore();
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, [loading, loadingMore, hasMore, page, filters]);
 
     const handleDelete = async (id: string) => {
         if (!confirm('Are you sure you want to delete this transaction?')) return;
@@ -324,6 +362,34 @@ export default function FinancePage() {
                     </table>
                 </div>
             </div>
+
+            {/* Pagination & Load More Controls */}
+            {hasMore && (
+                <div className="flex flex-col items-center justify-center py-4 space-y-2">
+                    <p className="text-xs text-slate-400">
+                        Showing <span className="font-semibold text-slate-200">{transactions.length}</span> of <span className="font-semibold text-slate-200">{totalRecords}</span> transactions
+                    </p>
+                    <button
+                        onClick={handleLoadMore}
+                        disabled={loadingMore}
+                        className="flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-700 bg-slate-800 text-sm font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition-colors disabled:opacity-50 shadow-sm"
+                    >
+                        {loadingMore ? (
+                            <>
+                                <span className="animate-spin rounded-full h-4 w-4 border-2 border-slate-400 border-t-blue-500"></span>
+                                Loading more transactions...
+                            </>
+                        ) : (
+                            'Load More Transactions'
+                        )}
+                    </button>
+                </div>
+            )}
+            {!hasMore && transactions.length > 0 && (
+                <div className="text-center py-3 text-xs text-slate-500">
+                    Showing all {transactions.length} transactions
+                </div>
+            )}
 
             <TransactionModal
                 isOpen={modalOpen}

@@ -112,12 +112,14 @@ export default function FinanceReportsPage() {
         }
     };
 
-    const formatCurrency = (amount: number) => {
+    const formatCurrency = (amount: any) => {
+        const value = typeof amount === 'object' && amount !== null ? amount.amount : amount;
+        const numericVal = typeof value === 'number' && !isNaN(value) ? value : 0;
         return new Intl.NumberFormat('en-IN', {
             style: 'currency',
             currency: 'INR',
             maximumFractionDigits: 0
-        }).format(amount);
+        }).format(numericVal);
     };
 
     const CustomTooltip = ({ active, payload, label }: any) => {
@@ -705,7 +707,10 @@ export default function FinanceReportsPage() {
                                                 </div>
                                                 <div>
                                                     <p className="text-sm text-slate-400 font-medium">Cash</p>
-                                                    <p className="text-xl font-bold text-slate-200">{formatCurrency(data.paymentModes.cash || 0)}</p>
+                                                    <p className="text-xl font-bold text-slate-200">{formatCurrency(data.paymentModes?.cash?.amount ?? data.paymentModes?.cash)}</p>
+                                                    {data.paymentModes?.cash?.count !== undefined && (
+                                                        <p className="text-xs text-slate-400">{data.paymentModes.cash.count} payment{data.paymentModes.cash.count === 1 ? '' : 's'}</p>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -717,7 +722,10 @@ export default function FinanceReportsPage() {
                                                 </div>
                                                 <div>
                                                     <p className="text-sm text-slate-400 font-medium">Card</p>
-                                                    <p className="text-xl font-bold text-slate-200">{formatCurrency(data.paymentModes.card || 0)}</p>
+                                                    <p className="text-xl font-bold text-slate-200">{formatCurrency(data.paymentModes?.card?.amount ?? data.paymentModes?.card)}</p>
+                                                    {data.paymentModes?.card?.count !== undefined && (
+                                                        <p className="text-xs text-slate-400">{data.paymentModes.card.count} payment{data.paymentModes.card.count === 1 ? '' : 's'}</p>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -731,7 +739,10 @@ export default function FinanceReportsPage() {
                                                 </div>
                                                 <div>
                                                     <p className="text-sm text-slate-400 font-medium">UPI / Online</p>
-                                                    <p className="text-xl font-bold text-slate-200">{formatCurrency(data.paymentModes.upi || 0)}</p>
+                                                    <p className="text-xl font-bold text-slate-200">{formatCurrency(data.paymentModes?.upi?.amount ?? data.paymentModes?.upi)}</p>
+                                                    {data.paymentModes?.upi?.count !== undefined && (
+                                                        <p className="text-xs text-slate-400">{data.paymentModes.upi.count} payment{data.paymentModes.upi.count === 1 ? '' : 's'}</p>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
