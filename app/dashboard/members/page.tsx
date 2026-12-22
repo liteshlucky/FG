@@ -2,11 +2,14 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { Plus, Edit, Trash2, DollarSign, Download, Upload, Search, Filter, ArrowUpDown, ArrowUp, ArrowDown, Calendar } from 'lucide-react';
+import { Plus, Edit, Trash2, DollarSign, Download, Upload, Search, Filter, ArrowUpDown, ArrowUp, ArrowDown, Calendar, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import PaymentForm from '@/components/PaymentForm';
 import Avatar from '@/components/Avatar';
 import MemberHistoryModal from '@/components/MemberHistoryModal';
+import RenewModal from '@/components/RenewModal';
+import DueClearForm from '@/components/DueClearForm';
+import { RenewalType, isRenewalDue } from '@/lib/renewal';
 
 export default function MembersPage() {
     const [members, setMembers] = useState<any[]>([]);
@@ -15,6 +18,8 @@ export default function MembersPage() {
     const [showPaymentForm, setShowPaymentForm] = useState(false);
     const [showHistoryModal, setShowHistoryModal] = useState(false);
     const [historyMember, setHistoryMember] = useState<any>(null);
+    const [renewing, setRenewing] = useState<{ member: any; type: RenewalType } | null>(null);
+    const [clearingDue, setClearingDue] = useState<{ member: any; type: RenewalType } | null>(null);
     const router = useRouter();
 
     const [importing, setImporting] = useState(false);
@@ -538,6 +543,28 @@ export default function MembersPage() {
                                     >
                                         {member.status}
                                     </span>
+                                    {(isRenewalDue(member, 'membership') || isRenewalDue(member, 'pt_plan')) && (
+                                        <div className="mt-2 flex flex-col items-start gap-1.5">
+                                            {isRenewalDue(member, 'membership') && (
+                                                <button
+                                                    onClick={() => setRenewing({ member, type: 'membership' })}
+                                                    className="inline-flex items-center rounded-md border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-400 hover:bg-blue-500/20 transition-colors"
+                                                >
+                                                    <RefreshCw className="mr-1.5 h-3 w-3" />
+                                                    Renew Membership
+                                                </button>
+                                            )}
+                                            {isRenewalDue(member, 'pt_plan') && (
+                                                <button
+                                                    onClick={() => setRenewing({ member, type: 'pt_plan' })}
+                                                    className="inline-flex items-center rounded-md border border-purple-500/30 bg-purple-500/10 px-2.5 py-1 text-xs font-medium text-purple-400 hover:bg-purple-500/20 transition-colors"
+                                                >
+                                                    <RefreshCw className="mr-1.5 h-3 w-3" />
+                                                    Renew PT
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
                                 </td>
                                 <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
                                     <button
@@ -645,6 +672,26 @@ export default function MembersPage() {
                     />
                 )
             }
+            {renewing && (
+                <RenewModal
+                    member={renewing.member}
+                    type={renewing.type}
+                    onClose={() => setRenewing(null)}
+                    onSuccess={handlePaymentSuccess}
+                    onClearDue={() => {
+                        setClearingDue(renewing);
+                        setRenewing(null);
+                    }}
+                />
+            )}
+            {clearingDue && (
+                <DueClearForm
+                    member={clearingDue.member}
+                    dueType={clearingDue.type}
+                    onClose={() => setClearingDue(null)}
+                    onSuccess={handlePaymentSuccess}
+                />
+            )}
             {
                 showHistoryModal && historyMember && (
                     <MemberHistoryModal

@@ -152,9 +152,27 @@ export async function GET(request) {
         // Query MemberListView with aggregation for numeric sorting
         const members = await MemberListView.aggregate(pipeline);
 
+        // PT dates and balances aren't stored in MemberListView, so read them for this page of members
+        const details = await Member.find({ _id: { $in: members.map(m => m._id) } })
+            .select('ptStartDate ptEndDate totalPlanPrice admissionFeeAmount totalPaid ptTotalPlanPrice ptTotalPaid');
+        const detailsById = new Map(details.map(d => [d._id.toString(), d]));
+
         // Apply runtime logic for missing dates and expired status
         const now = new Date();
         const processedMembers = members.map(member => {
+            const detail = detailsById.get(member._id.toString());
+            if (detail) {
+                member.ptStartDate = detail.ptStartDate;
+                member.ptEndDate = detail.ptEndDate;
+                member.totalPlanPrice = detail.totalPlanPrice;
+                member.admissionFeeAmount = detail.admissionFeeAmount;
+                member.totalPaid = detail.totalPaid;
+                member.ptTotalPlanPrice = detail.ptTotalPlanPrice;
+                member.ptTotalPaid = detail.ptTotalPaid;
+                member.currentBalance = detail.currentBalance;
+                member.currentPTBalance = detail.currentPTBalance;
+            }
+
             if (member.planDuration) {
                 // Default start date to join date if missing
                 if (!member.membershipStartDate) {

@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, DollarSign, Edit, AlertTriangle, Calendar, Users, Link, X, Plus } from 'lucide-react';
+import { ArrowLeft, DollarSign, Edit, AlertTriangle, Calendar, Users, Link, X, Plus, RefreshCw } from 'lucide-react';
 import PaymentForm from '@/components/PaymentForm';
 import DueClearForm from '@/components/DueClearForm';
+import RenewModal from '@/components/RenewModal';
+import { RenewalType, isRenewalDue } from '@/lib/renewal';
 import Avatar from '@/components/Avatar';
 import AIAnalysis from '@/components/AIAnalysis';
 
@@ -24,6 +26,7 @@ export default function MemberDetailPage() {
     const [activeTab, setActiveTab] = useState<'all' | 'membership' | 'pt'>('all');
     const [editingSection, setEditingSection] = useState<'personal' | 'physical' | 'health' | 'membership' | 'pt' | 'financials' | null>(null);
     const [showHistoryModal, setShowHistoryModal] = useState(false);
+    const [renewType, setRenewType] = useState<RenewalType | null>(null);
 
     // Linked Profiles state
     const [linkedProfiles, setLinkedProfiles] = useState<any[]>([]);
@@ -258,7 +261,25 @@ export default function MemberDetailPage() {
                         <p className="text-sm text-slate-400">Member since {formatDate(member.joinDate)}</p>
                     </div>
                 </div>
-                <div className="flex items-center space-x-3">
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                    {isRenewalDue(member, 'membership') && (
+                        <button
+                            onClick={() => setRenewType('membership')}
+                            className="flex items-center rounded-md bg-blue-500/10 border border-blue-500/30 px-3 py-2 text-sm font-medium text-blue-400 hover:bg-blue-500/20 transition-colors"
+                        >
+                            <RefreshCw className="mr-2 h-4 w-4" />
+                            Renew Membership
+                        </button>
+                    )}
+                    {isRenewalDue(member, 'pt_plan') && (
+                        <button
+                            onClick={() => setRenewType('pt_plan')}
+                            className="flex items-center rounded-md bg-purple-500/10 border border-purple-500/30 px-3 py-2 text-sm font-medium text-purple-400 hover:bg-purple-500/20 transition-colors"
+                        >
+                            <RefreshCw className="mr-2 h-4 w-4" />
+                            Renew PT
+                        </button>
+                    )}
                     {membershipBalance > 0 && (
                         <button
                             onClick={() => {
@@ -1019,6 +1040,19 @@ export default function MemberDetailPage() {
                         setPaymentFormType(undefined);
                     }}
                     onSuccess={handlePaymentSuccess}
+                />
+            )}
+
+            {renewType && (
+                <RenewModal
+                    member={member}
+                    type={renewType}
+                    onClose={() => setRenewType(null)}
+                    onSuccess={handlePaymentSuccess}
+                    onClearDue={() => {
+                        setShowDueClearForm({ show: true, type: renewType });
+                        setRenewType(null);
+                    }}
                 />
             )}
 

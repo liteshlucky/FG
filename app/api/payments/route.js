@@ -79,8 +79,10 @@ export async function POST(request) {
         const member = await Member.findById(body.memberId);
         if (!member) throw new Error('Member not found');
 
+        const isPT = body.planType === 'pt_plan' || body.planType === 'PTplan';
+
         // Logic for Membership Changes (New/Renewal/Upgrade)
-        if (body.isRenewal || (body.activateMembership && body.planType === 'membership')) {
+        if ((body.isRenewal && !isPT) || (body.activateMembership && body.planType === 'membership')) {
             const planIdToUse = body.renewalPlanId || body.planId || member.planId;
 
             if (planIdToUse) {
@@ -100,6 +102,10 @@ export async function POST(request) {
 
                     // Reset Payment Tracking for new cycle
                     member.totalPaid = 0; // Will be added to below
+                    if (body.isRenewal) {
+                        // Admission fee is one-time; don't bill it again on renewal
+                        member.admissionFeeAmount = 0;
+                    }
 
                     // Allow overriding plan price if provided (custom discount/deal)
                     if (body.customPlanPrice) {
@@ -115,12 +121,20 @@ export async function POST(request) {
         }
 
         // Logic for PT Plan
-        if (body.planType === 'pt_plan' || body.planType === 'PTplan') {
+        if (isPT) {
             if (body.planId) {
                 const PTplan = (await import('@/models/PTplan')).default;
                 const ptPlan = await PTplan.findById(body.planId);
                 if (ptPlan) {
                     member.ptTotalPlanPrice = ptPlan.price;
+                    if (body.isRenewal) {
+                        // Start a fresh balance for the new PT cycle
+                        member.ptTotalPaid = 0; // Will be added to below
+                        if (body.customPlanPrice) {
+                            member.ptTotalPlanPrice = parseFloat(body.customPlanPrice);
+                        }
+                        paymentData.planPrice = member.ptTotalPlanPrice;
+                    }
                 }
                 member.ptPlanId = body.planId;
             }
@@ -145,7 +159,7 @@ export async function POST(request) {
 
         // 4. Update Member Totals
         // 4. Update Member Totals
-        if (body.planType === 'pt_plan' || body.planType === 'PTplan') {
+        if (isPT) {
             member.ptTotalPaid = (member.ptTotalPaid || 0) + payment.amount;
             member.ptPaymentStatus = calculatePaymentStatus(
                 member.ptTotalPlanPrice || 0,
