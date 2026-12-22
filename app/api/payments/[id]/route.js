@@ -4,36 +4,29 @@ import Payment from '@/models/Payment';
 import Member from '@/models/Member';
 import Plan from '@/models/Plan';
 import PTplan from '@/models/PTplan';
+import { getCurrentCyclePayments, isPTPayment, paidAmount, setPaidTotal } from '@/lib/paymentCalculations';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-// ── Helper: recalculate member totalPaid from actual DB records ───────────────
-async function recalculateMemberBalance(memberId) {
-    const member = await Member.findById(memberId);
+// Does this payment count towards the member's current membership/PT balance?
+async function isInCurrentCycle(payment) {
+    const payments = await Payment.find({ memberId: payment.memberId });
+    return getCurrentCyclePayments(payments, isPTPayment(payment)).some(p => p._id.equals(payment._id));
+}
+
+// Shift the member's membership or PT paid total by the change in one payment.
+// Payments from before the last renewal are history and don't affect the balance.
+async function adjustMemberBalance(payment, change, inCurrentCycle) {
+    const member = await Member.findById(payment.memberId);
     if (!member) return;
 
-    // Sum all credit payments that still exist
-    const result = await Payment.aggregate([
-        { $match: { memberId: member._id, transactionType: { $ne: 'Debit' } } },
-        { $group: { _id: null, total: { $sum: '$amount' } } }
-    ]);
-
-    const totalPaid = result[0]?.total || 0;
-    member.totalPaid = totalPaid;
-
-    // Recalculate payment status
-    const planTotal = (member.totalPlanPrice || 0) + (member.admissionFeeAmount || 0);
-    if (planTotal > 0) {
-        member.paymentStatus = totalPaid >= planTotal ? 'paid'
-            : totalPaid > 0 ? 'partial'
-            : 'unpaid';
-    } else {
-        member.paymentStatus = totalPaid > 0 ? 'paid' : 'unpaid';
-    }
+    const isPT = isPTPayment(payment);
+    const currentTotal = (isPT ? member.ptTotalPaid : member.totalPaid) || 0;
+    // Always run this so the status stays right if the plan price changed too
+    setPaidTotal(member, isPT, currentTotal + (inCurrentCycle ? change : 0));
 
     await member.save({ validateModifiedOnly: true });
-    return member;
 }
 
 export async function GET(request, { params }) {
@@ -75,6 +68,8 @@ export async function PUT(request, { params }) {
         if (!payment) {
             return NextResponse.json({ success: false, error: 'Payment not found' }, { status: 404 });
         }
+
+        const inCurrentCycle = await isInCurrentCycle(payment);
 
         // Update the payment record
         const updatedPayment = await Payment.findByIdAndUpdate(
@@ -123,8 +118,7 @@ export async function PUT(request, { params }) {
             }
         }
 
-        // Always recalculate from DB — never rely on arithmetic
-        await recalculateMemberBalance(payment.memberId);
+        await adjustMemberBalance(payment, paidAmount(updatedPayment) - paidAmount(payment), inCurrentCycle);
 
         return NextResponse.json({ success: true, data: updatedPayment });
     } catch (error) {
@@ -142,11 +136,10 @@ export async function DELETE(request, { params }) {
             return NextResponse.json({ success: false, error: 'Payment not found' }, { status: 404 });
         }
 
-        const memberId = payment.memberId;
+        const inCurrentCycle = await isInCurrentCycle(payment);
 
-        // Delete first, then recalculate from remaining records
         await Payment.findByIdAndDelete(id);
-        await recalculateMemberBalance(memberId);
+        await adjustMemberBalance(payment, -paidAmount(payment), inCurrentCycle);
 
         return NextResponse.json({ success: true, data: {} });
     } catch (error) {
