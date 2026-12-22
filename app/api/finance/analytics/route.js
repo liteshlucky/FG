@@ -4,6 +4,7 @@ import TrainerPayment from '@/models/TrainerPayment';
 import Transaction from '@/models/Transaction';
 import Member from '@/models/Member';
 import Trainer from '@/models/Trainer';
+import { BILLED_BY_OPTIONS, DEFAULT_BILLED_BY } from '@/lib/billedBy';
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/authHelper';
 
@@ -93,6 +94,16 @@ export async function GET(request) {
         const paymentModeCounts = { cash: 0, upi: 0, card: 0 };
         let totalIncome = 0;
 
+        // Income per person who billed it. Anything without a name counts as the default (FG),
+        // so these totals always add up to totalIncome.
+        const billedBy = Object.fromEntries(BILLED_BY_OPTIONS.map(name => [name, { amount: 0, count: 0 }]));
+        const addBilledBy = (name, amount) => {
+            const key = name || DEFAULT_BILLED_BY;
+            if (!billedBy[key]) billedBy[key] = { amount: 0, count: 0 };
+            billedBy[key].amount += amount;
+            billedBy[key].count += 1;
+        };
+
         const ptVsMembership = { 'PT': 0, 'Membership': 0, 'Other': 0 };
         const ptVsMembershipCount = { 'PT': 0, 'Membership': 0, 'Other': 0 };
 
@@ -142,6 +153,7 @@ export async function GET(request) {
             }
 
             totalIncome += amount;
+            addBilledBy(p.billedBy, amount);
 
             if (type === 'pt_plan' || type === 'ptplan' || category === 'PT Plan') {
                 ptVsMembership['PT'] += amount;
@@ -243,6 +255,7 @@ export async function GET(request) {
                 paymentModeCounts['cash'] = (paymentModeCounts['cash'] || 0) + 1;
             }
             totalIncome += amount;
+            addBilledBy(null, amount);
         });
 
         // Convert revenue breakdown to array for Recharts
@@ -399,6 +412,9 @@ export async function GET(request) {
                     upi: { amount: paymentModes.upi || 0, count: paymentModeCounts.upi || 0 },
                     card: { amount: paymentModes.card || 0, count: paymentModeCounts.card || 0 }
                 },
+                billedBy: Object.entries(billedBy)
+                    .map(([name, { amount, count }]) => ({ name, amount, count }))
+                    .sort((a, b) => b.amount - a.amount),
                 trend: trendChartData,
                 pendingDues: pendingDuesList,
                 trainerLeaderboard: Object.values(trainerStats).map(t => {

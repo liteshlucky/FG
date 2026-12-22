@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X, RefreshCw, AlertTriangle } from 'lucide-react';
+import { BILLED_BY_OPTIONS, DEFAULT_BILLED_BY } from '@/lib/billedBy';
 import { RenewalType, addToDateInput, daysUntil, defaultRenewalStart, toDateInput } from '@/lib/renewal';
 
 interface RenewModalProps {
@@ -41,6 +42,7 @@ export default function RenewModal({ member, type, onClose, onSuccess, onClearDu
     const [priceInput, setPriceInput] = useState<string | null>(null);
     const [amountInput, setAmountInput] = useState<string | null>(null);
     const [paymentMode, setPaymentMode] = useState('cash');
+    const [billedBy, setBilledBy] = useState(DEFAULT_BILLED_BY);
     const [paymentDate, setPaymentDate] = useState(toDateInput(new Date()));
     const [transactionId, setTransactionId] = useState('');
     const [notes, setNotes] = useState('');
@@ -102,6 +104,7 @@ export default function RenewModal({ member, type, onClose, onSuccess, onClearDu
                     customPlanPrice: Number(price),
                     amount: Number(amount),
                     paymentMode,
+                    billedBy,
                     paymentDate,
                     transactionId,
                     notes,
@@ -234,10 +237,16 @@ export default function RenewModal({ member, type, onClose, onSuccess, onClearDu
                             <input type="date" required value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} style={{ colorScheme: 'dark' }} className={inputClass} />
                         </label>
                         <label className={labelClass}>
+                            Billed By *
+                            <select required value={billedBy} onChange={(e) => setBilledBy(e.target.value)} className={inputClass}>
+                                {BILLED_BY_OPTIONS.map((name) => <option key={name} value={name}>{name}</option>)}
+                            </select>
+                        </label>
+                        <label className={labelClass}>
                             Transaction ID
                             <input type="text" value={transactionId} onChange={(e) => setTransactionId(e.target.value)} placeholder="Optional" className={inputClass} />
                         </label>
-                        <label className={labelClass}>
+                        <label className={`${labelClass} sm:col-span-2`}>
                             Notes
                             <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional" className={inputClass} />
                         </label>

@@ -746,6 +746,34 @@ export default function FinanceReportsPage() {
                                                 </div>
                                             </div>
                                         </div>
+
+                                        {/* Billed By */}
+                                        {data.billedBy && (
+                                            <div className="pt-2">
+                                                <h3 className="text-lg font-semibold text-slate-200 mb-4">Billed By</h3>
+                                                <ul className="bg-slate-800 border border-slate-700 rounded-xl p-5 space-y-4">
+                                                    {data.billedBy.map((person: { name: string; amount: number; count: number }) => {
+                                                        const total = data.summary.totalIncome;
+                                                        const share = total > 0 ? (person.amount / total) * 100 : 0;
+                                                        return (
+                                                            <li key={person.name} className={person.count === 0 ? 'opacity-50' : ''}>
+                                                                <div className="flex items-baseline justify-between gap-3">
+                                                                    <span className="text-sm font-medium text-slate-200">{person.name}</span>
+                                                                    <span className="text-sm font-bold text-slate-200">{formatCurrency(person.amount)}</span>
+                                                                </div>
+                                                                <div className="mt-1.5 h-1.5 rounded-full bg-slate-700 overflow-hidden">
+                                                                    <div className="h-full rounded-full bg-emerald-500" style={{ width: `${share}%` }} />
+                                                                </div>
+                                                                <div className="mt-1 flex justify-between text-xs text-slate-400">
+                                                                    <span>{person.count} payment{person.count === 1 ? '' : 's'}</span>
+                                                                    <span>{share.toFixed(1)}%</span>
+                                                                </div>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
+                                            </div>
+                                        )}
                                     </div>
 
                                     {/* Pending Dues Table */}

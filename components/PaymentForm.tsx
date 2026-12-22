@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X, AlertTriangle, CheckCircle2, IndianRupee, Trash2 } from 'lucide-react';
+import { BILLED_BY_OPTIONS, DEFAULT_BILLED_BY } from '@/lib/billedBy';
 
 interface PaymentFormProps {
     member: any;
@@ -52,6 +53,7 @@ export default function PaymentForm({ member, payment: existingPayment, initialP
         paymentDate: isEditMode
             ? (existingPayment.paymentDate ? new Date(existingPayment.paymentDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0])
             : new Date().toISOString().split('T')[0],
+        billedBy: isEditMode ? (existingPayment.billedBy || '') : DEFAULT_BILLED_BY,
         transactionId: isEditMode ? (existingPayment.transactionId || '') : '',
         notes: isEditMode ? (existingPayment.notes || '') : '',
         planType: initialPlanType,
@@ -510,6 +512,17 @@ export default function PaymentForm({ member, payment: existingPayment, initialP
                             <label className="block text-sm font-medium text-slate-400">Payment Date *</label>
                             <input type="date" required value={formData.paymentDate} onChange={(e) => setFormData({ ...formData, paymentDate: e.target.value })}
                                 className="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-slate-100 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+                        </div>
+
+                        {/* Billed By */}
+                        <div>
+                            <label htmlFor="payment-billed-by" className="block text-sm font-medium text-slate-400">Billed By *</label>
+                            <select id="payment-billed-by" required={!isEditMode} value={formData.billedBy} onChange={(e) => setFormData({ ...formData, billedBy: e.target.value })}
+                                className="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-slate-100 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                                {/* Older payments may not have a name recorded */}
+                                {isEditMode && !existingPayment.billedBy && <option value="">Not recorded</option>}
+                                {BILLED_BY_OPTIONS.map((name) => <option key={name} value={name}>{name}</option>)}
+                            </select>
                         </div>
 
                         {/* Activate Membership — create mode only */}
