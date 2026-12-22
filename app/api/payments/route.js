@@ -5,6 +5,7 @@ import Plan from '@/models/Plan';
 import PTplan from '@/models/PTplan';
 import Settings from '@/models/Settings';
 import Notification from '@/models/Notification';
+import { DEFAULT_BILLED_BY } from '@/lib/billedBy';
 import { sendEmailAlert } from '@/lib/email';
 import { NextResponse } from 'next/server';
 
@@ -63,6 +64,7 @@ export async function POST(request) {
             ...body,
             paymentStatus: 'completed',
             receiptNumber: generateReceiptNumber(),
+            billedBy: body.billedBy || DEFAULT_BILLED_BY,
             paymentDate: body.paymentDate || new Date(),
         };
 
@@ -210,6 +212,7 @@ export async function POST(request) {
                         <p><strong>Date:</strong> ${formattedDate}</p>
                         <p><strong>Method:</strong> <span style="text-transform: capitalize;">${payment.paymentMode?.replace('_', ' ') || 'Cash'}</span></p>
                         <p><strong>Member:</strong> ${member.name} (${member.memberId || 'N/A'})</p>
+                        <p><strong>Billed By:</strong> ${payment.billedBy}</p>
                         <p><strong>Receipt:</strong> ${payment.receiptNumber || 'N/A'}</p>
                         <br/>
                         <p><a href="${process.env.NEXTAUTH_URL}/dashboard/members/${member.memberId || member._id}">View Member Profile</a></p>

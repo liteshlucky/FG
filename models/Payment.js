@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { BILLED_BY_OPTIONS } from '../lib/billedBy.js';
 
 const PaymentSchema = new mongoose.Schema({
     memberId: {
@@ -42,6 +43,11 @@ const PaymentSchema = new mongoose.Schema({
     notes: {
         type: String,
         default: '',
+    },
+    // No default here: payments from before this field existed should read as "not recorded"
+    billedBy: {
+        type: String,
+        enum: BILLED_BY_OPTIONS,
     },
     createdBy: {
         type: String,

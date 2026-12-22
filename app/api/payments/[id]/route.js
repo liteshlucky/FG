@@ -4,6 +4,7 @@ import Payment from '@/models/Payment';
 import Member from '@/models/Member';
 import Plan from '@/models/Plan';
 import PTplan from '@/models/PTplan';
+import { BILLED_BY_OPTIONS } from '@/lib/billedBy';
 import { getCurrentCyclePayments, isPTPayment, paidAmount, setPaidTotal } from '@/lib/paymentCalculations';
 import { NextResponse } from 'next/server';
 
@@ -69,6 +70,10 @@ export async function PUT(request, { params }) {
             return NextResponse.json({ success: false, error: 'Payment not found' }, { status: 404 });
         }
 
+        if (body.billedBy && !BILLED_BY_OPTIONS.includes(body.billedBy)) {
+            return NextResponse.json({ success: false, error: 'Please select a valid Billed By name' }, { status: 400 });
+        }
+
         const inCurrentCycle = await isInCurrentCycle(payment);
 
         // Update the payment record
@@ -82,7 +87,8 @@ export async function PUT(request, { params }) {
                     paymentCategory: body.paymentCategory,
                     notes:           body.notes,
                     transactionId:   body.transactionId,
-                    planId:          body.planId || payment.planId
+                    planId:          body.planId || payment.planId,
+                    billedBy:        body.billedBy || payment.billedBy
                 }
             },
             { new: true }

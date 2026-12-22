@@ -940,6 +940,7 @@ export default function MemberDetailPage() {
                                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Plan Type</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Amount</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Mode</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Billed By</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Status</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Transaction ID</th>
                                 <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Notes</th>
@@ -960,7 +961,7 @@ export default function MemberDetailPage() {
                                 if (filteredPayments.length === 0) {
                                     return (
                                         <tr>
-                                            <td colSpan={8} className="px-6 py-8 text-center text-sm text-slate-400">
+                                            <td colSpan={9} className="px-6 py-8 text-center text-sm text-slate-400">
                                                 No payment history for {activeTab === 'all' ? 'this member' : activeTab === 'membership' ? 'membership plans' : 'PT plans'}
                                             </td>
                                         </tr>
@@ -997,6 +998,9 @@ export default function MemberDetailPage() {
                                                 <span className="inline-flex rounded-full bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-800">
                                                     {(payment.paymentMode || 'Cash').replace('_', ' ').toUpperCase()}
                                                 </span>
+                                            </td>
+                                            <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-100">
+                                                {payment.billedBy || '-'}
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4">
                                                 <span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${payment.paymentStatus === 'completed' || !payment.paymentStatus ? 'bg-green-100 text-green-800' :

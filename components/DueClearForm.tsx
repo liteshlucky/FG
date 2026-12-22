@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { X, IndianRupee, CreditCard, CalendarDays, FileText } from 'lucide-react';
+import { X, IndianRupee, CreditCard, CalendarDays, FileText, UserCheck } from 'lucide-react';
+import { BILLED_BY_OPTIONS, DEFAULT_BILLED_BY } from '@/lib/billedBy';
 
 interface DueClearFormProps {
     member: any;
@@ -26,6 +27,7 @@ export default function DueClearForm({ member, dueType, onClose, onSuccess }: Du
     const [formData, setFormData] = useState({
         amount: String(maxDue),
         paymentMode: 'cash',
+        billedBy: DEFAULT_BILLED_BY,
         paymentDate: new Date().toISOString().split('T')[0],
         transactionId: '',
         notes: '',
@@ -59,6 +61,7 @@ export default function DueClearForm({ member, dueType, onClose, onSuccess }: Du
                 paymentType: payAmount < maxDue ? 'part_payment' : 'full_payment',
                 amount: payAmount,
                 paymentMode: formData.paymentMode,
+                billedBy: formData.billedBy,
                 paymentDate: formData.paymentDate,
                 transactionId: formData.transactionId,
                 notes: formData.notes
@@ -83,7 +86,7 @@ export default function DueClearForm({ member, dueType, onClose, onSuccess }: Du
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl">
+            <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl">
                 
                 {/* Header */}
                 <div className="bg-slate-800/50 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
@@ -183,6 +186,22 @@ export default function DueClearForm({ member, dueType, onClose, onSuccess }: Du
                                     className="block w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-slate-100 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20" 
                                 />
                             </div>
+                        </div>
+
+                        {/* Billed By */}
+                        <div>
+                            <label htmlFor="due-billed-by" className="block text-sm font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
+                                <UserCheck className="h-4 w-4 text-slate-400" /> Billed By
+                            </label>
+                            <select
+                                id="due-billed-by"
+                                required
+                                value={formData.billedBy}
+                                onChange={(e) => setFormData({ ...formData, billedBy: e.target.value })}
+                                className="block w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-slate-100 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                            >
+                                {BILLED_BY_OPTIONS.map((name) => <option key={name} value={name}>{name}</option>)}
+                            </select>
                         </div>
 
                         {/* Transaction ID */}
